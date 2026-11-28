@@ -27,6 +27,37 @@ const DEITY_ARTWORK_OPTIONS = [
   { label: 'Shree Sita Rama Kalyanam', value: '/temple-assets/ram_sita_kalyanam.png' },
 ];
 
+const cardStyle = {
+  backgroundColor: 'var(--bg-card)',
+  border: '1px solid var(--border)',
+  borderRadius: '14px',
+  boxShadow: 'var(--shadow)',
+  transition: 'all 0.2s var(--ease)',
+};
+
+const inputStyle = {
+  width: '100%',
+  padding: '10px 14px',
+  backgroundColor: 'var(--bg-input)',
+  border: '1px solid var(--border)',
+  borderRadius: '10px',
+  color: 'var(--text-primary)',
+  fontSize: '13.5px',
+  fontWeight: '500',
+  outline: 'none',
+  fontFamily: 'inherit',
+};
+
+const labelStyle = {
+  display: 'block',
+  fontSize: '11px',
+  fontWeight: '700',
+  color: 'var(--text-secondary)',
+  textTransform: 'uppercase',
+  letterSpacing: '0.6px',
+  marginBottom: '6px',
+};
+
 function getTodayMmDdYyyy() {
   const now = new Date();
   const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -93,7 +124,7 @@ export default function EventPublisherPage() {
     { label: 'Aarti', time: '7:00 PM' },
     { label: 'Followed by Mahaprasad', time: '' },
   ]);
-  const [sponsorMode, setSponsorMode] = useState('main_and_additional'); // 'needed' | 'main_and_additional' | 'list'
+  const [sponsorMode, setSponsorMode] = useState('main_and_additional');
   const [mainSponsor, setMainSponsor] = useState('Ganesh & Ami Joshi');
   const [additionalSponsorsText, setAdditionalSponsorsText] = useState(
     'Sirisha and Srinivas Tummala\nPavani and Vivek Mongolu\nLalitha and Rakesh Battineni\nAparna and Kalyan Gottiparthi'
@@ -276,7 +307,6 @@ export default function EventPublisherPage() {
     };
   }, [loadInitialData, triggerRenderPreview]);
 
-  // Toggle WhatsApp Auto-Post On/Off
   const handleToggleWhatsappSetting = async (nextVal) => {
     if (!hasEdit) return;
     setWhatsappEnabled(nextVal);
@@ -300,7 +330,6 @@ export default function EventPublisherPage() {
     }
   };
 
-  // Handle Dropped/Uploaded WhatsApp Flyer Image
   const handleWhatsAppFlyerUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -313,7 +342,6 @@ export default function EventPublisherPage() {
       setUseUploadedFlyerAsFinal(true);
       setFlyerPreviewBase64(base64);
 
-      // Extract event details from filename + any pasted caption text
       try {
         const res = await fetch('/api/event-publisher', {
           method: 'POST',
@@ -353,7 +381,6 @@ export default function EventPublisherPage() {
     reader.readAsDataURL(file);
   };
 
-  // Extract details when user pastes WhatsApp text message
   const handleExtractFromText = async () => {
     if (!whatsappPasteText.trim() && !uploadedFlyerName) {
       showNotice('error', 'Paste the WhatsApp message text or upload a WhatsApp flyer image first.');
@@ -395,7 +422,6 @@ export default function EventPublisherPage() {
     }
   };
 
-  // Custom Deity Picture upload
   const handleCustomDeityUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -409,7 +435,6 @@ export default function EventPublisherPage() {
     reader.readAsDataURL(file);
   };
 
-  // Save current form as reusable template
   const handleSaveAsTemplate = async (asNew = false) => {
     if (!hasEdit) return;
     try {
@@ -481,7 +506,6 @@ export default function EventPublisherPage() {
     }
   };
 
-  // Publish to knoxvillemandir.org (Odoo Website)
   const handlePublishToWebsite = async () => {
     if (!hasEdit) return;
     setPublishingWeb(true);
@@ -518,7 +542,6 @@ export default function EventPublisherPage() {
     }
   };
 
-  // Toggle Odoo event publish status
   const handleToggleOdooEventPublish = async (evId, nextState) => {
     if (!hasEdit) return;
     try {
@@ -546,7 +569,6 @@ export default function EventPublisherPage() {
     }
   };
 
-  // Broadcast to WhatsApp Group
   const handleSendWhatsApp = async () => {
     if (!hasEdit) return;
     setSendingWa(true);
@@ -618,341 +640,608 @@ export default function EventPublisherPage() {
   });
 
   const categories = ['All', 'Monthly Pujas', 'Annual Festivals', 'Community Pujas', 'Festival Greetings'];
+  const publishedOdooCount = odooEvents.filter((e) => e.isPublished).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 p-4 md:p-6">
-      {/* Top Executive Header */}
-      <div className="max-w-7xl mx-auto mb-6">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-600 text-white shadow-sm">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-              </span>
-              <div>
-                <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
-                  Temple Event Flyers, Website &amp; WhatsApp Publisher
-                </h1>
-                <p className="text-sm text-slate-500">
-                  Design official HCC flyers, edit timings &amp; sponsors, import WhatsApp flyers, and update{' '}
-                  <a
-                    href="https://www.knoxvillemandir.org/event"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-amber-700 font-semibold underline hover:text-amber-800"
-                  >
-                    knoxvillemandir.org/event
-                  </a>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Controls: View-Only badge + WhatsApp Auto-Post Master Toggle */}
-          <div className="flex flex-wrap items-center gap-3">
-            {viewOnly && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                View Only Access
-              </span>
-            )}
-
-            {/* Master WhatsApp Auto-Post Toggle (ON / OFF) */}
-            <div className="flex items-center gap-3 bg-slate-100 px-4 py-2.5 rounded-xl border border-slate-200">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  WhatsApp Auto-Post
-                </div>
-                <div className="text-[11px] text-slate-500">
-                  {whatsappEnabled ? 'Website + WhatsApp Enabled' : 'OFF (Update Website Only)'}
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={!hasEdit}
-                onClick={() => handleToggleWhatsappSetting(!whatsappEnabled)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                  whatsappEnabled ? 'bg-emerald-600' : 'bg-slate-300'
-                } ${!hasEdit ? 'opacity-50 cursor-not-allowed' : ''}`}
-                title="Turn WhatsApp posting ON or OFF (Website-Only mode)"
-              >
-                <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                    whatsappEnabled ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* KPI Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Temple Event Templates
-            </div>
-            <div className="text-2xl font-bold text-slate-900 mt-1">{templates.length}</div>
-            <div className="text-xs text-slate-500 mt-0.5">Add, edit, or remove anytime</div>
-          </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Live Website Events
-            </div>
-            <div className="text-2xl font-bold text-emerald-700 mt-1">
-              {odooEvents.filter((e) => e.isPublished).length}
-            </div>
-            <div className="text-xs text-slate-500 mt-0.5">Published on knoxvillemandir.org</div>
-          </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Publishing Mode
-            </div>
-            <div className="text-base font-bold text-amber-700 mt-1.5">
-              {whatsappEnabled ? 'Website + WhatsApp' : 'Website Only (Manual WA)'}
-            </div>
-            <div className="text-xs text-slate-500 mt-0.5">
-              {whatsappEnabled ? 'Direct group & status broadcast' : 'Drop WA flyers to sync website'}
-            </div>
-          </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Saved / Synced Flyers
-            </div>
-            <div className="text-2xl font-bold text-slate-900 mt-1">{savedEvents.length}</div>
-            <div className="text-xs text-slate-500 mt-0.5">In dashboard history</div>
-          </div>
-        </div>
-
-        {/* Status Notification Banner */}
-        {statusMessage && (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', paddingBottom: '36px', color: 'var(--text-primary)' }}>
+      {/* ── HERO HEADER CARD (Matches Banner / LED Ads / Navratri Pages) ── */}
+      <div
+        style={{
+          ...cardStyle,
+          padding: '22px 24px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div
-            className={`mt-4 p-4 rounded-xl border flex items-center justify-between gap-3 ${
-              statusMessage.type === 'error'
-                ? 'bg-red-50 border-red-200 text-red-800'
-                : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-            }`}
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '12px',
+              background: 'var(--accent-glow)',
+              border: '1px solid var(--border-badge-pill)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--accent)',
+              flexShrink: 0,
+            }}
           >
-            <div className="flex items-center gap-2.5 text-sm font-medium">
-              <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                {statusMessage.type === 'error' ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                )}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+          </div>
+          <div>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: '26px',
+                fontWeight: '700',
+                color: 'var(--text-primary)',
+                lineHeight: 1.15,
+                letterSpacing: '-0.5px',
+              }}
+            >
+              Event Flyers &amp;{' '}
+              <span
+                style={{
+                  background: 'linear-gradient(135deg, var(--accent) 30%, #D4AF37 100%)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}
+              >
+                Website Publisher
+              </span>
+            </h1>
+            <p
+              style={{
+                margin: '6px 0 0',
+                color: 'var(--text-secondary)',
+                fontSize: '13.5px',
+                fontWeight: '500',
+              }}
+            >
+              Design official HCC temple flyers, edit timings &amp; sponsors, import WhatsApp flyers, and publish directly to{' '}
+              <a
+                href="https://www.knoxvillemandir.org/event"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--accent)', fontWeight: '700', textDecoration: 'underline' }}
+              >
+                knoxvillemandir.org/event
+              </a>
+            </p>
+          </div>
+        </div>
+
+        {/* Right Controls: View-Only Badge + Master WhatsApp Auto-Post Switch */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          {viewOnly && (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                borderRadius: '999px',
+                fontSize: '12px',
+                fontWeight: '700',
+                backgroundColor: 'var(--bg-badge-pill)',
+                color: 'var(--text-badge-pill)',
+                border: '1px solid var(--border-badge-pill)',
+              }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
               </svg>
-              <span>{statusMessage.text}</span>
+              View-Only Access
+            </span>
+          )}
+
+          {/* WhatsApp Auto-Post On/Off Toggle Card */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '10px 16px',
+              borderRadius: '12px',
+              backgroundColor: 'var(--bg-input)',
+              border: '1px solid var(--border)',
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  fontSize: '11px',
+                  fontWeight: '700',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.5px',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                WhatsApp Auto-Post
+              </div>
+              <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '500' }}>
+                {whatsappEnabled ? 'ON (Website + WhatsApp)' : 'OFF (Update Website Only)'}
+              </div>
             </div>
+
             <button
               type="button"
-              onClick={() => setStatusMessage(null)}
-              className="text-xs font-semibold underline opacity-75 hover:opacity-100"
+              disabled={!hasEdit}
+              onClick={() => handleToggleWhatsappSetting(!whatsappEnabled)}
+              title="Toggle WhatsApp Auto-Post ON or OFF"
+              style={{
+                position: 'relative',
+                width: '46px',
+                height: '26px',
+                borderRadius: '999px',
+                border: 'none',
+                backgroundColor: whatsappEnabled ? 'var(--text-success)' : 'var(--border-hover)',
+                cursor: hasEdit ? 'pointer' : 'not-allowed',
+                opacity: hasEdit ? 1 : 0.5,
+                transition: 'background-color 0.2s',
+                padding: 0,
+              }}
             >
-              Dismiss
+              <span
+                style={{
+                  position: 'absolute',
+                  top: '3px',
+                  left: whatsappEnabled ? '23px' : '3px',
+                  width: '20px',
+                  height: '20px',
+                  borderRadius: '50%',
+                  backgroundColor: '#FFFFFF',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+                  transition: 'left 0.2s',
+                }}
+              />
             </button>
           </div>
-        )}
-
-        {/* Workflow Mode Tabs */}
-        <div className="flex flex-wrap items-center gap-2 mt-5 border-b border-slate-200 pb-3">
-          <button
-            type="button"
-            onClick={() => setActiveTab('studio')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
-              activeTab === 'studio'
-                ? 'bg-amber-600 text-white shadow-sm'
-                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-            1. Temple Flyer Designer &amp; Website Publisher
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('whatsapp-import')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
-              activeTab === 'whatsapp-import'
-                ? 'bg-amber-600 text-white shadow-sm'
-                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-            2. Import Flyer from Manual WhatsApp Post (Website-Only Sync)
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('website-events')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
-              activeTab === 'website-events'
-                ? 'bg-amber-600 text-white shadow-sm'
-                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-            </svg>
-            3. Live knoxvillemandir.org Events ({odooEvents.length})
-          </button>
         </div>
       </div>
 
-      {/* TAB 2: Import Manually Posted WhatsApp Flyer Banner */}
+      {/* ── KPI STAT CARDS (Matches HCC Dashboard Top Border Accent Cards) ── */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+        {[
+          {
+            label: 'Temple Event Templates',
+            value: templates.length,
+            sub: 'Add, edit, or delete anytime',
+            color: 'var(--accent)',
+          },
+          {
+            label: 'Live Website Events',
+            value: publishedOdooCount,
+            sub: 'Published on knoxvillemandir.org',
+            color: 'var(--text-success)',
+          },
+          {
+            label: 'Active Publishing Mode',
+            value: whatsappEnabled ? 'Web + WhatsApp' : 'Website Only',
+            sub: whatsappEnabled ? 'Group & 24h Status enabled' : 'Manual WA import & web sync',
+            color: 'var(--maroon)',
+          },
+          {
+            label: 'Synced Flyers History',
+            value: savedEvents.length,
+            sub: 'Saved in dashboard archive',
+            color: '#0284C7',
+          },
+        ].map((kpi) => (
+          <div
+            key={kpi.label}
+            style={{
+              ...cardStyle,
+              padding: '18px 20px',
+              borderTop: `2.5px solid ${kpi.color}`,
+            }}
+          >
+            <div
+              style={{
+                fontSize: '11px',
+                fontWeight: '700',
+                color: 'var(--text-secondary)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.6px',
+                marginBottom: '6px',
+              }}
+            >
+              {kpi.label}
+            </div>
+            <div style={{ fontSize: '26px', fontWeight: '700', color: 'var(--text-primary)', lineHeight: 1.1 }}>
+              {kpi.value}
+            </div>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px', fontWeight: '500' }}>
+              {kpi.sub}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── STATUS BANNER ── */}
+      {statusMessage && (
+        <div
+          style={{
+            padding: '14px 18px',
+            borderRadius: '12px',
+            backgroundColor:
+              statusMessage.type === 'error' ? 'var(--bg-error)' : 'rgba(16, 185, 129, 0.10)',
+            border: `1px solid ${
+              statusMessage.type === 'error' ? 'var(--border-error)' : 'rgba(16, 185, 129, 0.30)'
+            }`,
+            color: statusMessage.type === 'error' ? 'var(--text-error)' : 'var(--text-success)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            fontSize: '13.5px',
+            fontWeight: '600',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              {statusMessage.type === 'error' ? (
+                <>
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </>
+              ) : (
+                <polyline points="20 6 9 17 4 12" />
+              )}
+            </svg>
+            <span>{statusMessage.text}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setStatusMessage(null)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: 'inherit',
+              fontSize: '12px',
+              fontWeight: '700',
+              textDecoration: 'underline',
+              cursor: 'pointer',
+            }}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* ── WORKFLOW TABS BAR ── */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+        {[
+          {
+            id: 'studio',
+            label: '1. Temple Flyer Designer & Website Publisher',
+            icon: (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+            ),
+          },
+          {
+            id: 'whatsapp-import',
+            label: '2. Import Flyer from Manual WhatsApp Post (Website-Only Sync)',
+            icon: (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            ),
+          },
+          {
+            id: 'website-events',
+            label: `3. Live knoxvillemandir.org Events (${odooEvents.length})`,
+            icon: (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            ),
+          },
+        ].map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 18px',
+                borderRadius: '11px',
+                fontSize: '13px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                border: active ? 'none' : '1px solid var(--border)',
+                backgroundColor: active ? 'var(--accent)' : 'var(--bg-card)',
+                color: active ? '#FFFFFF' : 'var(--text-secondary)',
+                boxShadow: active ? '0 4px 12px var(--accent-glow)' : 'var(--shadow)',
+                transition: 'all 0.2s',
+              }}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── TAB 2: IMPORT MANUALLY POSTED WHATSAPP FLYER PANEL ── */}
       {activeTab === 'whatsapp-import' && (
-        <div className="max-w-7xl mx-auto mb-6">
-          <div className="bg-white rounded-2xl border-2 border-dashed border-amber-300 p-6 shadow-sm">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Import a Flyer Already Posted on WhatsApp
-                </h2>
-                <p className="text-sm text-slate-600 mt-1">
-                  If a committee member already posted a flyer manually on WhatsApp, drop that flyer image here (and optionally paste their WhatsApp message). The dashboard will grab the details so you can edit timings or sponsors and update{' '}
-                  <span className="font-semibold text-amber-800">knoxvillemandir.org/event</span> in one click.
-                </p>
+        <div
+          style={{
+            ...cardStyle,
+            padding: '22px 24px',
+            border: '1.5px dashed var(--accent)',
+            background: 'var(--bg-banner-grad)',
+          }}
+        >
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gap: '22px',
+              alignItems: 'start',
+            }}
+          >
+            <div>
+              <h2 style={{ margin: 0, fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                Import a Flyer Already Posted on WhatsApp
+              </h2>
+              <p style={{ margin: '8px 0 0', fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                If the committee decided to post on WhatsApp manually, upload that WhatsApp flyer image here (and optionally paste the WhatsApp text). We will grab the timings &amp; sponsor details so you can edit them and update{' '}
+                <strong style={{ color: 'var(--accent)' }}>knoxvillemandir.org/event</strong> in one click.
+              </p>
 
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleWhatsAppFlyerUpload}
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    disabled={!hasEdit}
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700 shadow-sm disabled:opacity-50"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                    </svg>
-                    Upload WhatsApp Flyer Image
-                  </button>
-
-                  {uploadedFlyerBase64 && (
-                    <div className="flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200">
-                      <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={useUploadedFlyerAsFinal}
-                          onChange={(e) => {
-                            const val = e.target.checked;
-                            setUseUploadedFlyerAsFinal(val);
-                            if (val && uploadedFlyerBase64) {
-                              setFlyerPreviewBase64(uploadedFlyerBase64);
-                            } else {
-                              triggerRenderPreview({
-                                ...buildCurrentEventPayload(),
-                                useUploadedFlyerAsFinal: false,
-                              });
-                            }
-                          }}
-                          className="rounded border-slate-300 text-amber-600"
-                        />
-                        Keep original uploaded flyer image (unchecked = re-render in clean HCC Temple design)
-                      </label>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Paste WhatsApp Post Caption / Details (Auto-Extracts Date, Timings &amp; Sponsors)
-                </label>
-                <textarea
-                  rows={4}
-                  value={whatsappPasteText}
-                  onChange={(e) => setWhatsappPasteText(e.target.value)}
-                  placeholder="Paste the text from the WhatsApp post here (e.g. Shree Satyanarayan Katha, Date: Nov 24 2026, Puja: 5 PM, Katha: 6 PM, Aarti: 7 PM, Main Sponsor: ...)"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:outline-none"
+              <div style={{ marginTop: '16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleWhatsAppFlyerUpload}
+                  style={{ display: 'none' }}
                 />
-                <div className="mt-2 flex justify-end">
-                  <button
-                    type="button"
-                    disabled={!hasEdit}
-                    onClick={handleExtractFromText}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
+                <button
+                  type="button"
+                  disabled={!hasEdit}
+                  onClick={() => fileInputRef.current?.click()}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '11px 20px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    backgroundColor: 'var(--accent)',
+                    color: '#FFFFFF',
+                    fontSize: '13.5px',
+                    fontWeight: '700',
+                    cursor: hasEdit ? 'pointer' : 'not-allowed',
+                    boxShadow: '0 4px 12px var(--accent-glow)',
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  Upload WhatsApp Flyer Image
+                </button>
+
+                {uploadedFlyerBase64 && (
+                  <label
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '9px 14px',
+                      borderRadius: '10px',
+                      backgroundColor: 'var(--bg-card)',
+                      border: '1px solid var(--border)',
+                      fontSize: '12.5px',
+                      fontWeight: '600',
+                      color: 'var(--text-primary)',
+                      cursor: 'pointer',
+                    }}
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                    Auto-Fill Timings &amp; Sponsors from Text
-                  </button>
-                </div>
+                    <input
+                      type="checkbox"
+                      checked={useUploadedFlyerAsFinal}
+                      onChange={(e) => {
+                        const val = e.target.checked;
+                        setUseUploadedFlyerAsFinal(val);
+                        if (val && uploadedFlyerBase64) {
+                          setFlyerPreviewBase64(uploadedFlyerBase64);
+                        } else {
+                          triggerRenderPreview({
+                            ...buildCurrentEventPayload(),
+                            useUploadedFlyerAsFinal: false,
+                          });
+                        }
+                      }}
+                    />
+                    <span>Keep uploaded flyer image (uncheck to re-render in HCC Temple Design)</span>
+                  </label>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label style={labelStyle}>
+                Paste WhatsApp Post Caption / Details (Auto-Extracts Date, Timings &amp; Sponsors)
+              </label>
+              <textarea
+                rows={4}
+                value={whatsappPasteText}
+                onChange={(e) => setWhatsappPasteText(e.target.value)}
+                placeholder="Paste the text from the WhatsApp post here (e.g. Shree Satyanarayan Katha, Date: 11-24-2026, Puja: 5 PM, Katha: 6 PM, Aarti: 7 PM, Main Sponsor: ...)"
+                style={{ ...inputStyle, resize: 'vertical' }}
+              />
+              <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  disabled={!hasEdit}
+                  onClick={handleExtractFromText}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '7px',
+                    padding: '9px 16px',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border-button-secondary)',
+                    backgroundColor: 'var(--bg-button-secondary)',
+                    color: 'var(--text-button-secondary)',
+                    fontSize: '12.5px',
+                    fontWeight: '700',
+                    cursor: hasEdit ? 'pointer' : 'not-allowed',
+                  }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                  Auto-Fill Timings &amp; Sponsors from Text
+                </button>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 3: Live knoxvillemandir.org Events Table */}
+      {/* ── TAB 3: LIVE KNOXVILLEMANDIR.ORG EVENTS TABLE ── */}
       {activeTab === 'website-events' && (
-        <div className="max-w-7xl mx-auto mb-6">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Live Events on knoxvillemandir.org/event
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Click &ldquo;Load into Editor&rdquo; on any existing website event to update its flyer, timings, or sponsor names.
-                </p>
-              </div>
-              <a
-                href="https://www.knoxvillemandir.org/event"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold hover:bg-amber-100"
+        <div style={{ ...cardStyle, overflow: 'hidden' }}>
+          <div
+            style={{
+              padding: '18px 24px',
+              borderBottom: '1px solid var(--border-table)',
+              backgroundColor: 'var(--bg-table-header)',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <h2 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                Live Website Events (knoxvillemandir.org/event)
+              </h2>
+              <span
+                style={{
+                  backgroundColor: 'var(--bg-badge-pill)',
+                  color: 'var(--text-badge-pill)',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  padding: '3px 10px',
+                  borderRadius: '9999px',
+                  border: '1px solid var(--border-badge-pill)',
+                }}
               >
-                Open knoxvillemandir.org/event
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
+                {odooEvents.length} events
+              </span>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="py-3 px-4">Odoo ID</th>
-                    <th className="py-3 px-4">Event Name</th>
-                    <th className="py-3 px-4">Event Date (MM-DD-YYYY)</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 text-sm">
-                  {odooEvents.map((ev) => (
-                    <tr key={ev.id} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-mono text-xs text-slate-500">#{ev.id}</td>
-                      <td className="py-3 px-4 font-semibold text-slate-900">{ev.name}</td>
-                      <td className="py-3 px-4 text-slate-600 font-medium">{ev.displayDate}</td>
-                      <td className="py-3 px-4">
+            <a
+              href="https://www.knoxvillemandir.org/event"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 14px',
+                borderRadius: '10px',
+                backgroundColor: 'var(--accent-glow)',
+                color: 'var(--accent)',
+                border: '1px solid var(--border-badge-pill)',
+                fontSize: '12.5px',
+                fontWeight: '700',
+                textDecoration: 'none',
+              }}
+            >
+              <span>Open knoxvillemandir.org/event</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+            </a>
+          </div>
+
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' }}>
+              <thead>
+                <tr style={{ backgroundColor: 'var(--bg-table-header)', borderBottom: '1px solid var(--border-table)' }}>
+                  <th style={{ padding: '13px 20px', fontSize: '11px', fontWeight: '700', color: 'var(--text-table-header)', textTransform: 'uppercase', textAlign: 'left' }}>Odoo ID</th>
+                  <th style={{ padding: '13px 20px', fontSize: '11px', fontWeight: '700', color: 'var(--text-table-header)', textTransform: 'uppercase', textAlign: 'left' }}>Event Name</th>
+                  <th style={{ padding: '13px 20px', fontSize: '11px', fontWeight: '700', color: 'var(--text-table-header)', textTransform: 'uppercase', textAlign: 'left' }}>Date (MM-DD-YYYY)</th>
+                  <th style={{ padding: '13px 20px', fontSize: '11px', fontWeight: '700', color: 'var(--text-table-header)', textTransform: 'uppercase', textAlign: 'center' }}>Status</th>
+                  <th style={{ padding: '13px 20px', fontSize: '11px', fontWeight: '700', color: 'var(--text-table-header)', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {odooEvents.map((ev) => (
+                  <tr
+                    key={ev.id}
+                    style={{ borderBottom: '1px solid var(--border-table)' }}
+                  >
+                    <td style={{ padding: '13px 20px', fontFamily: 'monospace', fontSize: '12px', color: 'var(--text-muted)' }}>
+                      #{ev.id}
+                    </td>
+                    <td style={{ padding: '13px 20px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                      {ev.name}
+                    </td>
+                    <td style={{ padding: '13px 20px', color: 'var(--text-secondary)', fontWeight: '600' }}>
+                      {ev.displayDate}
+                    </td>
+                    <td style={{ padding: '13px 20px', textAlign: 'center' }}>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                          padding: '4px 12px',
+                          borderRadius: '9999px',
+                          fontSize: '11px',
+                          fontWeight: '700',
+                          backgroundColor: ev.isPublished ? 'rgba(16,185,129,0.1)' : 'var(--bg-input)',
+                          color: ev.isPublished ? 'var(--text-success)' : 'var(--text-muted)',
+                          border: `1px solid ${ev.isPublished ? 'rgba(16,185,129,0.3)' : 'var(--border)'}`,
+                        }}
+                      >
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            ev.isPublished
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-slate-100 text-slate-600 border border-slate-200'
-                          }`}
-                        >
-                          {ev.isPublished ? 'Published' : 'Unpublished'}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right space-x-2">
+                          style={{
+                            width: '6px',
+                            height: '6px',
+                            borderRadius: '50%',
+                            backgroundColor: ev.isPublished ? 'var(--text-success)' : 'var(--text-muted)',
+                          }}
+                        />
+                        {ev.isPublished ? 'Published' : 'Unpublished'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '13px 20px', textAlign: 'right' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                         <button
                           type="button"
                           onClick={() => {
@@ -962,10 +1251,19 @@ export default function EventPublisherPage() {
                             setActiveTab('studio');
                             showNotice(
                               'success',
-                              `Loaded Odoo Event #${ev.id} ("${ev.name}") for editing. Publishing will update this exact website event.`
+                              `Loaded Odoo Event #${ev.id} ("${ev.name}") into the editor. Clicking Publish will update this exact website event.`
                             );
                           }}
-                          className="inline-flex items-center px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold hover:bg-amber-100"
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: '8px',
+                            backgroundColor: 'var(--accent-glow)',
+                            color: 'var(--accent)',
+                            border: '1px solid var(--border-badge-pill)',
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                          }}
                         >
                           Load into Editor
                         </button>
@@ -973,7 +1271,16 @@ export default function EventPublisherPage() {
                           <button
                             type="button"
                             onClick={() => handleToggleOdooEventPublish(ev.id, !ev.isPublished)}
-                            className="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200"
+                            style={{
+                              padding: '6px 12px',
+                              borderRadius: '8px',
+                              backgroundColor: 'var(--bg-input)',
+                              color: 'var(--text-secondary)',
+                              border: '1px solid var(--border)',
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              cursor: 'pointer',
+                            }}
                           >
                             {ev.isPublished ? 'Unpublish' : 'Publish'}
                           </button>
@@ -982,36 +1289,42 @@ export default function EventPublisherPage() {
                           href={ev.websiteUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 underline"
+                          style={{
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            color: 'var(--text-secondary)',
+                            textDecoration: 'underline',
+                          }}
                         >
                           View
                         </a>
-                      </td>
-                    </tr>
-                  ))}
-                  {odooEvents.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-500">
-                        No events found in Odoo.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
 
-      {/* MAIN STUDIO WORKSPACE (3-Column Grid: Templates | Editor Form | Live HD Flyer Preview & Publish) */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* LEFT COLUMN (3 cols): 25 Temple Event Templates Library */}
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col max-h-[960px]">
-          <div className="p-4 border-b border-slate-200">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+      {/* ── MAIN 3-COLUMN STUDIO GRID (Templates | Form Editor | Live Flyer Preview & Publish) ── */}
+      <div className="ep-studio-grid">
+        {/* LEFT COLUMN: 25 Temple Event Templates Library */}
+        <div
+          style={{
+            ...cardStyle,
+            display: 'flex',
+            flexDirection: 'column',
+            maxHeight: '940px',
+            overflow: 'hidden',
+          }}
+        >
+          <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--border)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+              <span style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-secondary)' }}>
                 Event Templates ({filteredTemplates.length})
-              </h2>
+              </span>
               {hasEdit && (
                 <button
                   type="button"
@@ -1023,9 +1336,16 @@ export default function EventPublisherPage() {
                     setEventDate(getTodayMmDdYyyy());
                     setMainSponsor('');
                     setAdditionalSponsorsText('');
-                    showNotice('success', 'Blank template ready. Fill out the form and click "+ Save as New Template".');
+                    showNotice('success', 'Blank event ready. Fill out the form and click "+ Save as New Template".');
                   }}
-                  className="text-xs font-bold text-amber-700 hover:text-amber-800"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--accent)',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
                 >
                   + New Event
                 </button>
@@ -1037,28 +1357,36 @@ export default function EventPublisherPage() {
               value={templateSearch}
               onChange={(e) => setTemplateSearch(e.target.value)}
               placeholder="Search 25 temple events..."
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-amber-600 focus:outline-none"
+              style={{ ...inputStyle, padding: '8px 12px', fontSize: '12.5px' }}
             />
 
-            <div className="flex flex-wrap gap-1 mt-2.5">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
-                    categoryFilter === cat
-                      ? 'bg-amber-600 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginTop: '10px' }}>
+              {categories.map((cat) => {
+                const active = categoryFilter === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat)}
+                    style={{
+                      padding: '4px 9px',
+                      borderRadius: '7px',
+                      fontSize: '11px',
+                      fontWeight: '700',
+                      border: active ? 'none' : '1px solid var(--border)',
+                      backgroundColor: active ? 'var(--accent)' : 'var(--bg-input)',
+                      color: active ? '#FFFFFF' : 'var(--text-secondary)',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 p-2">
+          <div style={{ flex: 1, overflowY: 'auto', padding: '10px' }}>
             {filteredTemplates.map((tpl) => {
               const isSelected = tpl.id === selectedTemplateId;
               return (
@@ -1085,15 +1413,36 @@ export default function EventPublisherPage() {
                       });
                     }, 50);
                   }}
-                  className={`group p-3 rounded-xl cursor-pointer transition flex items-start justify-between gap-2 ${
-                    isSelected
-                      ? 'bg-amber-50 border border-amber-300'
-                      : 'hover:bg-slate-50 border border-transparent'
-                  }`}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    marginBottom: '4px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                    backgroundColor: isSelected ? 'var(--accent-glow)' : 'transparent',
+                    border: `1px solid ${isSelected ? 'var(--border-badge-pill)' : 'transparent'}`,
+                    transition: 'background-color 0.15s',
+                  }}
                 >
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 truncate">{tpl.title}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">{tpl.category}</div>
+                  <div style={{ minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontSize: '13px',
+                        fontWeight: isSelected ? '700' : '600',
+                        color: isSelected ? 'var(--accent)' : 'var(--text-primary)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {tpl.title}
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      {tpl.category}
+                    </div>
                   </div>
                   {hasEdit && templates.length > 1 && (
                     <button
@@ -1103,10 +1452,18 @@ export default function EventPublisherPage() {
                         handleDeleteTemplate(tpl.id, tpl.title);
                       }}
                       title="Delete template"
-                      className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-600 p-1"
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: 'var(--text-muted)',
+                        cursor: 'pointer',
+                        padding: '4px',
+                        flexShrink: 0,
+                      }}
                     >
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                       </svg>
                     </button>
                   )}
@@ -1116,24 +1473,40 @@ export default function EventPublisherPage() {
           </div>
         </div>
 
-        {/* CENTER COLUMN (5 cols): Timings, Sponsors & Design Form */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        {/* CENTER COLUMN: Event Details, Timings & Sponsors Form */}
+        <div style={{ ...cardStyle, padding: '22px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              borderBottom: '1px solid var(--border)',
+              paddingBottom: '14px',
+            }}
+          >
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: 'var(--text-primary)' }}>
                 Event Details, Schedule &amp; Sponsors
               </h2>
-              <p className="text-xs text-slate-500">
+              <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
                 {odooEventId
-                  ? `Editing Live Website Event #${odooEventId}`
-                  : 'Create new website event or update template'}
+                  ? `Updating Live Website Event #${odooEventId} on knoxvillemandir.org`
+                  : 'Customize flyer text, timings, and sponsor names below'}
               </p>
             </div>
             {odooEventId && (
               <button
                 type="button"
                 onClick={() => setOdooEventId('')}
-                className="text-xs font-semibold text-amber-700 underline"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--accent)',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                }}
               >
                 Create as New Event Instead
               </button>
@@ -1141,28 +1514,24 @@ export default function EventPublisherPage() {
           </div>
 
           {/* Title & Category */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Event Title
-              </label>
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px' }}>
+            <div>
+              <label style={labelStyle}>Event Title</label>
               <input
                 type="text"
                 disabled={!hasEdit}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-amber-600 focus:outline-none"
+                style={{ ...inputStyle, fontWeight: '700' }}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Category
-              </label>
+              <label style={labelStyle}>Category</label>
               <select
                 disabled={!hasEdit}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+                style={inputStyle}
               >
                 <option value="Monthly Pujas">Monthly Pujas</option>
                 <option value="Annual Festivals">Annual Festivals</option>
@@ -1173,46 +1542,50 @@ export default function EventPublisherPage() {
           </div>
 
           {/* Subtitle & Shloka */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Invitation Header
-              </label>
+              <label style={labelStyle}>Invitation Subtitle</label>
               <input
                 type="text"
                 disabled={!hasEdit}
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-amber-600 focus:outline-none"
+                style={inputStyle}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Top Sacred Invocation / Shloka
-              </label>
+              <label style={labelStyle}>Sacred Invocation / Shloka</label>
               <input
                 type="text"
                 disabled={!hasEdit}
                 value={shloka}
                 onChange={(e) => setShloka(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-amber-600 focus:outline-none"
+                style={inputStyle}
               />
             </div>
           </div>
 
           {/* Event Date (MM-DD-YYYY) & Start/End Times */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50/60 p-3.5 rounded-xl border border-amber-200">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+              gap: '12px',
+              padding: '14px',
+              borderRadius: '12px',
+              backgroundColor: 'var(--accent-glow)',
+              border: '1px solid var(--border-badge-pill)',
+            }}
+          >
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
-                Date (MM-DD-YYYY)
-              </label>
+              <label style={{ ...labelStyle, color: 'var(--accent)' }}>Date (MM-DD-YYYY)</label>
               <input
                 type="text"
                 disabled={!hasEdit}
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
                 placeholder="MM-DD-YYYY"
-                className="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-sm font-bold text-slate-900 focus:border-amber-600 focus:outline-none"
+                style={{ ...inputStyle, backgroundColor: 'var(--bg-card)', fontWeight: '700' }}
               />
               <input
                 type="date"
@@ -1221,54 +1594,63 @@ export default function EventPublisherPage() {
                 onChange={(e) => {
                   if (e.target.value) setEventDate(isoToMmDdYyyy(e.target.value));
                 }}
-                className="mt-1 w-full text-[11px] text-slate-500 cursor-pointer"
+                style={{
+                  marginTop: '6px',
+                  width: '100%',
+                  fontSize: '11.5px',
+                  color: 'var(--text-secondary)',
+                  background: 'transparent',
+                  border: 'none',
+                  cursor: 'pointer',
+                }}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
-                Website Start Time
-              </label>
+              <label style={{ ...labelStyle, color: 'var(--accent)' }}>Website Start Time</label>
               <input
                 type="time"
                 disabled={!hasEdit}
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-sm font-medium"
+                style={{ ...inputStyle, backgroundColor: 'var(--bg-card)' }}
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
-                Website End Time
-              </label>
+              <label style={{ ...labelStyle, color: 'var(--accent)' }}>Website End Time</label>
               <input
                 type="time"
                 disabled={!hasEdit}
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-sm font-medium"
+                style={{ ...inputStyle, backgroundColor: 'var(--bg-card)' }}
               />
             </div>
           </div>
 
-          {/* Schedule / Timings Builder */}
+          {/* Schedule / Timings Rows */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Flyer &amp; Website Schedule / Timings
-              </label>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <label style={{ ...labelStyle, marginBottom: 0 }}>Flyer &amp; Website Schedule / Timings</label>
               {hasEdit && timings.length < 5 && (
                 <button
                   type="button"
                   onClick={() => setTimings([...timings, { label: '', time: '' }])}
-                  className="text-xs font-bold text-amber-700 hover:text-amber-800"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--accent)',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
                 >
                   + Add Timing Row
                 </button>
               )}
             </div>
-            <div className="space-y-2">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {timings.map((row, idx) => (
-                <div key={idx} className="flex items-center gap-2">
+                <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <input
                     type="text"
                     disabled={!hasEdit}
@@ -1279,7 +1661,7 @@ export default function EventPublisherPage() {
                       setTimings(next);
                     }}
                     placeholder="Activity (e.g. Puja, Katha, Aarti)"
-                    className="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold"
+                    style={{ ...inputStyle, flex: 1, fontWeight: '600' }}
                   />
                   <input
                     type="text"
@@ -1291,17 +1673,24 @@ export default function EventPublisherPage() {
                       setTimings(next);
                     }}
                     placeholder="Time (e.g. 5:00 PM)"
-                    className="w-36 rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+                    style={{ ...inputStyle, width: '150px' }}
                   />
                   {hasEdit && timings.length > 1 && (
                     <button
                       type="button"
                       onClick={() => setTimings(timings.filter((_, i) => i !== idx))}
-                      className="p-1.5 text-slate-400 hover:text-red-600"
                       title="Remove timing row"
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: 'var(--text-muted)',
+                        cursor: 'pointer',
+                        padding: '6px',
+                      }}
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
                       </svg>
                     </button>
                   )}
@@ -1311,52 +1700,56 @@ export default function EventPublisherPage() {
           </div>
 
           {/* Sponsors Configuration */}
-          <div className="border-t border-slate-200 pt-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Sponsors Section
-              </label>
-              <div className="flex items-center gap-1.5">
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+              <label style={{ ...labelStyle, marginBottom: 0 }}>Sponsors Section</label>
+              <div style={{ display: 'flex', gap: '6px' }}>
                 {[
                   { id: 'main_and_additional', label: 'Main + Additional' },
                   { id: 'list', label: 'Sponsors List' },
                   { id: 'needed', label: 'Sponsors Needed' },
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    disabled={!hasEdit}
-                    onClick={() => setSponsorMode(m.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
-                      sponsorMode === m.id
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
+                ].map((m) => {
+                  const active = sponsorMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      disabled={!hasEdit}
+                      onClick={() => setSponsorMode(m.id)}
+                      style={{
+                        padding: '5px 10px',
+                        borderRadius: '8px',
+                        fontSize: '11.5px',
+                        fontWeight: '700',
+                        border: active ? 'none' : '1px solid var(--border)',
+                        backgroundColor: active ? 'var(--accent)' : 'var(--bg-input)',
+                        color: active ? '#FFFFFF' : 'var(--text-secondary)',
+                        cursor: hasEdit ? 'pointer' : 'not-allowed',
+                      }}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {sponsorMode !== 'needed' ? (
               <>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                    Main Sponsor / Headline Sponsor (Optional)
-                  </label>
+                  <label style={labelStyle}>Main Sponsor / Headline Sponsor (Optional)</label>
                   <input
                     type="text"
                     disabled={!hasEdit}
                     value={mainSponsor}
                     onChange={(e) => setMainSponsor(e.target.value)}
                     placeholder="e.g. Ganesh & Ami Joshi"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold"
+                    style={{ ...inputStyle, fontWeight: '600' }}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                    Event Sponsors List (One family per line — auto-scales into 1 or 2 columns on flyer)
+                  <label style={labelStyle}>
+                    Event Sponsors List (One family per line — auto-scales into 1 or 2 columns)
                   </label>
                   <textarea
                     rows={4}
@@ -1364,37 +1757,33 @@ export default function EventPublisherPage() {
                     value={additionalSponsorsText}
                     onChange={(e) => setAdditionalSponsorsText(e.target.value)}
                     placeholder={'Sirisha and Srinivas Tummala\nPavani and Vivek Mongolu\nUsha & Kishan'}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed"
+                    style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }}
                   />
                 </div>
               </>
             ) : (
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                  Priest / Sponsorship Contact Line
-                </label>
+                <label style={labelStyle}>Priest / Sponsorship Contact Line</label>
                 <input
                   type="text"
                   disabled={!hasEdit}
                   value={priestContact}
                   onChange={(e) => setPriestContact(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+                  style={inputStyle}
                 />
               </div>
             )}
           </div>
 
-          {/* Theme & Deity Artwork Selector */}
-          <div className="border-t border-slate-200 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Theme & Deity Centerpiece Selector */}
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: '16px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Temple Border Theme
-              </label>
+              <label style={labelStyle}>Temple Border Theme</label>
               <select
                 disabled={!hasEdit}
                 value={theme}
                 onChange={(e) => setTheme(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold"
+                style={inputStyle}
               >
                 {themes.map((th) => (
                   <option key={th.id} value={th.id}>
@@ -1404,10 +1793,8 @@ export default function EventPublisherPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Deity / Festival Centerpiece
-              </label>
-              <div className="flex items-center gap-1.5">
+              <label style={labelStyle}>Deity / Festival Centerpiece</label>
+              <div style={{ display: 'flex', gap: '6px' }}>
                 <select
                   disabled={!hasEdit}
                   value={deityImage}
@@ -1415,7 +1802,7 @@ export default function EventPublisherPage() {
                     setDeityImage(e.target.value);
                     setCustomDeityImage('');
                   }}
-                  className="flex-1 rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold truncate"
+                  style={{ ...inputStyle, flex: 1 }}
                 >
                   {DEITY_ARTWORK_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -1428,14 +1815,23 @@ export default function EventPublisherPage() {
                   type="file"
                   accept="image/*"
                   onChange={handleCustomDeityUpload}
-                  className="hidden"
+                  style={{ display: 'none' }}
                 />
                 <button
                   type="button"
                   disabled={!hasEdit}
                   onClick={() => deityUploadRef.current?.click()}
                   title="Upload custom Deity or Festival photo"
-                  className="px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold hover:bg-slate-100"
+                  style={{
+                    padding: '0 12px',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border-button-secondary)',
+                    backgroundColor: 'var(--bg-button-secondary)',
+                    color: 'var(--text-button-secondary)',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    cursor: hasEdit ? 'pointer' : 'not-allowed',
+                  }}
                 >
                   Upload
                 </button>
@@ -1443,27 +1839,60 @@ export default function EventPublisherPage() {
             </div>
           </div>
 
-          {/* Form Footer Actions: Update Flyer Preview + Save Template */}
-          <div className="border-t border-slate-200 pt-4 flex flex-wrap items-center justify-between gap-2">
+          {/* Form Footer Actions */}
+          <div
+            style={{
+              borderTop: '1px solid var(--border)',
+              paddingTop: '16px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+            }}
+          >
             <button
               type="button"
               disabled={rendering}
               onClick={() => triggerRenderPreview()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 shadow-sm"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 18px',
+                borderRadius: '10px',
+                border: '1px solid var(--border-button-secondary)',
+                backgroundColor: 'var(--bg-button-secondary)',
+                color: 'var(--text-button-secondary)',
+                fontSize: '13px',
+                fontWeight: '700',
+                cursor: 'pointer',
+              }}
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
               </svg>
-              {rendering ? 'Rendering HD Flyer...' : 'Update Flyer Preview'}
+              <span>{rendering ? 'Rendering HD Flyer...' : 'Update Flyer Preview'}</span>
             </button>
 
             {hasEdit && (
-              <div className="flex items-center gap-2">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 {selectedTemplateId && (
                   <button
                     type="button"
                     onClick={() => handleSaveAsTemplate(false)}
-                    className="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    style={{
+                      padding: '9px 14px',
+                      borderRadius: '10px',
+                      border: '1px solid var(--border)',
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-secondary)',
+                      fontSize: '12px',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                    }}
                   >
                     Save Template Defaults
                   </button>
@@ -1471,7 +1900,16 @@ export default function EventPublisherPage() {
                 <button
                   type="button"
                   onClick={() => handleSaveAsTemplate(true)}
-                  className="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                  style={{
+                    padding: '9px 14px',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border-badge-pill)',
+                    backgroundColor: 'var(--accent-glow)',
+                    color: 'var(--accent)',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
                 >
                   + Save as New Template
                 </button>
@@ -1480,40 +1918,83 @@ export default function EventPublisherPage() {
           </div>
         </div>
 
-        {/* RIGHT COLUMN (4 cols): Live HD Flyer Preview, 1-Click Website Sync & WhatsApp */}
-        <div className="lg:col-span-4 space-y-5">
-          {/* Flyer Image Preview Card */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+        {/* RIGHT COLUMN: Live HD Flyer Preview, 1-Click Website Publish & WhatsApp */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div style={{ ...cardStyle, padding: '18px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <span style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-secondary)' }}>
                 Live HD Temple Flyer (1080×1350)
               </span>
               <button
                 type="button"
                 onClick={handleDownloadFlyer}
                 disabled={!flyerPreviewBase64}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 hover:text-amber-800"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--accent)',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
                 Download JPG
               </button>
             </div>
 
-            <div className="relative rounded-xl overflow-hidden bg-slate-900 border border-slate-200 aspect-[4/5] flex items-center justify-center">
+            <div
+              style={{
+                position: 'relative',
+                borderRadius: '12px',
+                overflow: 'hidden',
+                backgroundColor: '#141416',
+                border: '1px solid var(--border)',
+                aspectRatio: '4 / 5',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               {flyerPreviewBase64 ? (
                 <img
                   src={flyerPreviewBase64}
                   alt={title}
-                  className="w-full h-full object-contain"
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                 />
               ) : (
-                <div className="text-xs text-slate-400">Generating preview...</div>
+                <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Generating flyer preview...</span>
               )}
               {rendering && (
-                <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center">
-                  <span className="px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold shadow">
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    backgroundColor: 'rgba(0,0,0,0.45)',
+                    backdropFilter: 'blur(3px)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <span
+                    style={{
+                      padding: '8px 16px',
+                      borderRadius: '10px',
+                      backgroundColor: 'var(--bg-card)',
+                      color: 'var(--text-primary)',
+                      fontSize: '12.5px',
+                      fontWeight: '700',
+                      boxShadow: 'var(--shadow)',
+                    }}
+                  >
                     Compositing Flyer...
                   </span>
                 </div>
@@ -1521,51 +2002,100 @@ export default function EventPublisherPage() {
             </div>
 
             {/* Primary Publishing Actions */}
-            <div className="mt-4 space-y-2.5">
+            <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <button
                 type="button"
                 disabled={!hasEdit || publishingWeb}
                 onClick={handlePublishToWebsite}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700 shadow-sm disabled:opacity-50"
+                style={{
+                  width: '100%',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  padding: '13px 18px',
+                  borderRadius: '12px',
+                  border: 'none',
+                  backgroundColor: 'var(--accent)',
+                  color: '#FFFFFF',
+                  fontSize: '14px',
+                  fontWeight: '700',
+                  cursor: hasEdit && !publishingWeb ? 'pointer' : 'not-allowed',
+                  opacity: hasEdit && !publishingWeb ? 1 : 0.6,
+                  boxShadow: '0 4px 14px var(--accent-glow)',
+                }}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                 </svg>
-                {publishingWeb
-                  ? 'Publishing to knoxvillemandir.org...'
-                  : odooEventId
-                  ? `Update Website Event #${odooEventId} (knoxvillemandir.org)`
-                  : 'Publish to Website (knoxvillemandir.org)'}
+                <span>
+                  {publishingWeb
+                    ? 'Publishing to knoxvillemandir.org...'
+                    : odooEventId
+                    ? `Update Website Event #${odooEventId}`
+                    : 'Publish to Website (knoxvillemandir.org)'}
+                </span>
               </button>
 
               {lastPublishedUrl && (
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-emerald-800">
+                <div
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: '10px',
+                    backgroundColor: 'rgba(16, 185, 129, 0.10)',
+                    border: '1px solid rgba(16, 185, 129, 0.30)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontSize: '12.5px',
+                  }}
+                >
+                  <span style={{ fontWeight: '700', color: 'var(--text-success)' }}>
                     Live on knoxvillemandir.org
                   </span>
                   <a
                     href={lastPublishedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-emerald-900 underline"
+                    style={{ fontWeight: '700', color: 'var(--text-success)', textDecoration: 'underline' }}
                   >
                     Open Event Page
                   </a>
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-2">
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                 <button
                   type="button"
                   onClick={handleDownloadFlyer}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border-button-secondary)',
+                    backgroundColor: 'var(--bg-button-secondary)',
+                    color: 'var(--text-button-secondary)',
+                    fontSize: '12.5px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
                 >
                   Download HD Flyer
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyCaption}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border-button-secondary)',
+                    backgroundColor: 'var(--bg-button-secondary)',
+                    color: copiedCaption ? 'var(--text-success)' : 'var(--text-button-secondary)',
+                    fontSize: '12.5px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
                 >
                   {copiedCaption ? 'Copied Caption!' : 'Copy WA Caption'}
                 </button>
@@ -1573,29 +2103,61 @@ export default function EventPublisherPage() {
             </div>
           </div>
 
-          {/* Conditional WhatsApp Broadcast Card (Shown when WhatsApp Auto-Post is ON) */}
+          {/* Conditional WhatsApp Broadcast Card */}
           {whatsappEnabled ? (
-            <div className="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+            <div
+              style={{
+                ...cardStyle,
+                padding: '18px',
+                border: '1px solid rgba(16, 185, 129, 0.35)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span
+                    style={{
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '50%',
+                      backgroundColor: 'var(--text-success)',
+                    }}
+                  />
+                  <span style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-primary)' }}>
                     WhatsApp Group &amp; Status Broadcast
-                  </h3>
+                  </span>
                 </div>
-                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    color: 'var(--text-success)',
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                  }}
+                >
                   Auto-Post ON
                 </span>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-slate-600">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <div style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
                   Target HCC WhatsApp Groups:
                 </div>
                 {waGroups.map((grp) => (
                   <label
                     key={grp.id}
-                    className="flex items-center gap-2 text-xs text-slate-800 cursor-pointer"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      fontSize: '12.5px',
+                      color: 'var(--text-primary)',
+                      cursor: 'pointer',
+                    }}
                   >
                     <input
                       type="checkbox"
@@ -1607,31 +2169,37 @@ export default function EventPublisherPage() {
                           setSelectedWaGroups(selectedWaGroups.filter((id) => id !== grp.id));
                         }
                       }}
-                      className="rounded border-slate-300 text-emerald-600"
                     />
-                    <span className="font-medium">{grp.name}</span>
+                    <span style={{ fontWeight: '600' }}>{grp.name}</span>
                   </label>
                 ))}
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontSize: '12.5px',
+                    color: 'var(--text-secondary)',
+                    cursor: 'pointer',
+                    marginTop: '4px',
+                  }}
+                >
                   <input
                     type="checkbox"
                     checked={postToWaStatus}
                     onChange={(e) => setPostToWaStatus(e.target.checked)}
-                    className="rounded border-slate-300 text-emerald-600"
                   />
                   <span>Also post flyer to 24-Hour WhatsApp Status</span>
                 </label>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                  WhatsApp Announcement Caption
-                </label>
+                <label style={labelStyle}>WhatsApp Announcement Caption</label>
                 <textarea
                   rows={4}
                   value={whatsappCaption}
                   onChange={(e) => setWhatsappCaption(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono"
+                  style={{ ...inputStyle, fontFamily: 'monospace', fontSize: '12px' }}
                 />
               </div>
 
@@ -1639,26 +2207,57 @@ export default function EventPublisherPage() {
                 type="button"
                 disabled={!hasEdit || sendingWa}
                 onClick={handleSendWhatsApp}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm disabled:opacity-50"
+                style={{
+                  width: '100%',
+                  padding: '11px 16px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  backgroundColor: 'var(--text-success)',
+                  color: '#FFFFFF',
+                  fontSize: '13px',
+                  fontWeight: '700',
+                  cursor: hasEdit ? 'pointer' : 'not-allowed',
+                }}
               >
-                {sendingWa
-                  ? 'Posting to WhatsApp...'
-                  : 'Post Flyer & Caption to WhatsApp Group'}
+                {sendingWa ? 'Posting to WhatsApp...' : 'Post Flyer & Caption to WhatsApp Group'}
               </button>
             </div>
           ) : (
-            <div className="bg-slate-100 rounded-2xl border border-slate-200 p-4 text-xs text-slate-600">
-              <div className="font-bold text-slate-800 mb-1">
+            <div
+              style={{
+                ...cardStyle,
+                padding: '16px',
+                backgroundColor: 'var(--bg-input)',
+                fontSize: '12.5px',
+                color: 'var(--text-secondary)',
+                lineHeight: 1.5,
+              }}
+            >
+              <div style={{ fontWeight: '700', color: 'var(--text-primary)', marginBottom: '4px' }}>
                 Website-Only Mode Active (WhatsApp Auto-Post is OFF)
               </div>
-              <p>
+              <div>
                 Flyers and schedules publish exclusively to{' '}
-                <span className="font-semibold">knoxvillemandir.org/event</span>. You can still download the HD flyer or copy the formatted WhatsApp caption above, or use Tab 2 to import flyers posted manually on WhatsApp.
-              </p>
+                <strong style={{ color: 'var(--text-primary)' }}>knoxvillemandir.org/event</strong>. You can still download the HD flyer or copy the WhatsApp caption above, or switch to Tab 2 to import flyers posted manually on WhatsApp.
+              </div>
             </div>
           )}
         </div>
       </div>
+
+      <style>{`
+        .ep-studio-grid {
+          display: grid;
+          grid-template-columns: 280px minmax(0, 1fr) 360px;
+          gap: 18px;
+          align-items: start;
+        }
+        @media (max-width: 1180px) {
+          .ep-studio-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
     </div>
   );
 }
