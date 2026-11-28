@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/components/ClientLayout';
+import { renderDevotionalPosterInBrowser, formatPosterDisplayDate } from '@/lib/clientPosterCanvas';
 
 const DEITY_ARTWORK_OPTIONS = [
   { label: 'Shree Satyanarayan Bhagwan', value: '/temple-assets/satyanarayan.png' },
@@ -133,7 +134,7 @@ export default function EventPublisherPage() {
   const [eventDate, setEventDate] = useState(getTodayMmDdYyyy());
   const [startTime, setStartTime] = useState('17:00');
   const [endTime, setEndTime] = useState('20:00');
-  const [theme, setTheme] = useState('royal-maroon');
+  const [theme, setTheme] = useState('auto-poster');
   const [deityImage, setDeityImage] = useState('/temple-assets/satyanarayan.png');
   const [customDeityImage, setCustomDeityImage] = useState('');
   const [timings, setTimings] = useState([
@@ -183,7 +184,7 @@ export default function EventPublisherPage() {
     setShloka(tpl.shloka || 'Hindu Community Center of Knoxville');
     setStartTime(tpl.defaultStartTime || '17:00');
     setEndTime(tpl.defaultEndTime || '20:00');
-    setTheme(tpl.theme || 'saffron-gold');
+    setTheme(tpl.theme || 'auto-poster');
     setDeityImage(tpl.deityImage || '/temple-assets/satyanarayan.png');
     setCustomDeityImage('');
     setUseUploadedFlyerAsFinal(false);
@@ -259,36 +260,83 @@ export default function EventPublisherPage() {
     useUploadedFlyerAsFinal,
   ]);
 
+  const buildClientCaption = useCallback((payload) => {
+    const tTitle = (payload.title || 'Temple Event').trim();
+    const tSub = (payload.subtitle || 'All are cordially invited to').trim();
+    const dispDate = formatPosterDisplayDate(payload.eventDate || '');
+    const tTimings = Array.isArray(payload.timings) ? payload.timings : [];
+    const mSponsor = (payload.mainSponsor || '').trim();
+    const addSponsors = Array.isArray(payload.additionalSponsors) ? payload.additionalSponsors : [];
+    const pContact = (payload.priestContact || 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)').trim();
+
+    const lines = [
+      `*Jai Shree Krishna / Namaste HCC Family!*`,
+      ``,
+      `${tSub}`,
+      `*${tTitle.toUpperCase()}*`,
+      `*Date:* ${dispDate}`,
+      ``,
+      `*Schedule & Timings:*`,
+    ];
+
+    for (const t of tTimings) {
+      if (!t.label && !t.time) continue;
+      lines.push(t.time ? `• *${t.label}:* ${t.time}` : `• _${t.label}_`);
+    }
+
+    lines.push(``);
+    if (payload.sponsorMode === 'needed' || (!mSponsor && addSponsors.length === 0)) {
+      lines.push(`*Sponsors:* Needed — ${pContact}`);
+    } else {
+      if (mSponsor) lines.push(`*Main Sponsor:* ${mSponsor}`);
+      if (addSponsors.length > 0) lines.push(`*Sponsors:* ${addSponsors.join(' • ')}`);
+    }
+
+    lines.push(
+      ``,
+      `*Location:* Hindu Community Center (Knoxville Mandir)`,
+      `8580 Hickory Creek Road, Lenoir City, TN 37771 • 865-988-3820`,
+      `*Website:* https://www.knoxvillemandir.org/event`
+    );
+
+    const extra = (payload.customCaptionNotes || '').trim();
+    if (extra) lines.push(``, extra);
+
+    return lines.join('\n');
+  }, []);
+
   const triggerRenderPreview = useCallback(
-    async (customPayload = null, forceRebuildCaption = false) => {
+    async (customPayload = null, forceRebuildCaption = false, showSuccessToast = false) => {
       setRendering(true);
       try {
         const payload = customPayload || buildCurrentEventPayload();
-        const res = await fetch('/api/event-publisher', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'render-flyer',
-            eventData: payload,
-          }),
-        });
-        const data = await res.json();
-        if (data.success) {
-          setFlyerPreviewBase64(data.flyerBase64);
-          if (!captionManuallyEdited || forceRebuildCaption || !whatsappCaption) {
-            setWhatsappCaption(data.caption);
-            if (forceRebuildCaption) setCaptionManuallyEdited(false);
-          }
+
+        if (payload.useUploadedFlyerAsFinal && payload.uploadedFlyerBase64) {
+          setFlyerPreviewBase64(payload.uploadedFlyerBase64);
         } else {
-          showNotice('error', data.error || 'Failed to render flyer preview');
+          // Render 1080×1920 Full-HD poster directly on HTML5 Canvas in browser (100% font & color guaranteed)
+          const canvasDataUrl = await renderDevotionalPosterInBrowser(payload);
+          if (canvasDataUrl) {
+            setFlyerPreviewBase64(canvasDataUrl);
+          }
+        }
+
+        const generatedCaption = buildClientCaption(payload);
+        if (!captionManuallyEdited || forceRebuildCaption || !whatsappCaption) {
+          setWhatsappCaption(generatedCaption);
+          if (forceRebuildCaption) setCaptionManuallyEdited(false);
+        }
+
+        if (showSuccessToast) {
+          showNotice('success', 'Updated 1080×1920 Full-HD Devotional Poster preview.');
         }
       } catch (err) {
-        showNotice('error', err.message);
+        showNotice('error', 'Failed to render flyer preview: ' + err.message);
       } finally {
         setRendering(false);
       }
     },
-    [buildCurrentEventPayload, captionManuallyEdited, whatsappCaption]
+    [buildCurrentEventPayload, buildClientCaption, captionManuallyEdited, whatsappCaption]
   );
 
   const loadInitialData = useCallback(async () => {
@@ -321,15 +369,20 @@ export default function EventPublisherPage() {
   useEffect(() => {
     let active = true;
     (async () => {
-      await loadInitialData();
-      if (active) {
-        await triggerRenderPreview();
-      }
+      if (active) await loadInitialData();
     })();
     return () => {
       active = false;
     };
-  }, [loadInitialData, triggerRenderPreview]);
+  }, [loadInitialData]);
+
+  // Live debounced HTML5 Canvas re-render whenever any flyer field changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      triggerRenderPreview();
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [triggerRenderPreview]);
 
   const handleToggleWhatsappSetting = async (nextVal) => {
     if (!hasEdit) return;
@@ -2019,7 +2072,7 @@ export default function EventPublisherPage() {
             <button
               type="button"
               disabled={rendering}
-              onClick={() => triggerRenderPreview()}
+              onClick={() => triggerRenderPreview(null, false, true)}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',

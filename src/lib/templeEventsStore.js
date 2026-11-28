@@ -23,7 +23,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Om Namo Bhagavate Vasudevaya',
     deityImage: '/temple-assets/satyanarayan.png',
-    theme: 'royal-maroon',
+    theme: 'auto-poster',
     defaultStartTime: '17:00',
     defaultEndTime: '20:00',
     defaultTimings: [
@@ -45,7 +45,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Om Namo Venkatesaya',
     deityImage: '/temple-assets/balaji.png',
-    theme: 'saffron-gold',
+    theme: 'auto-poster',
     defaultStartTime: '09:00',
     defaultEndTime: '13:00',
     defaultTimings: [
@@ -66,7 +66,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Om Agnaye Swaha',
     deityImage: '/temple-assets/havan.png',
-    theme: 'saffron-gold',
+    theme: 'auto-poster',
     defaultStartTime: '10:30',
     defaultEndTime: '13:00',
     defaultTimings: [
@@ -87,7 +87,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'Personal or Family Archana on the Divine Birth Star of Bhagwan Vishnu',
     shloka: 'Om Namo Narayana',
     deityImage: '/temple-assets/balaji.png',
-    theme: 'ivory-heritage',
+    theme: 'auto-poster',
     defaultStartTime: '09:30',
     defaultEndTime: '12:00',
     defaultTimings: [
@@ -109,7 +109,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'Join us for the Divine Union of Mata Tulsi & Lord Vishnu',
     shloka: 'Om Tulasyai Namaha',
     deityImage: '/temple-assets/tulsi_vivah.png',
-    theme: 'festive-garland',
+    theme: 'auto-poster',
     defaultStartTime: '14:00',
     defaultEndTime: '20:30',
     defaultTimings: [
@@ -131,7 +131,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Jai Jalaram Bapa',
     deityImage: '/temple-assets/satyanarayan.png',
-    theme: 'ivory-heritage',
+    theme: 'auto-poster',
     defaultStartTime: '16:30',
     defaultEndTime: '20:00',
     defaultTimings: [
@@ -152,7 +152,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Om Namah Shivaya',
     deityImage: '/temple-assets/shivratri.png',
-    theme: 'royal-maroon',
+    theme: 'auto-poster',
     defaultStartTime: '16:00',
     defaultEndTime: '20:30',
     defaultTimings: [
@@ -174,7 +174,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Festival of Colors & Devotion',
     deityImage: '/temple-assets/holi.png',
-    theme: 'saffron-gold',
+    theme: 'auto-poster',
     defaultStartTime: '18:00',
     defaultEndTime: '20:30',
     defaultTimings: [
@@ -196,7 +196,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Jai Umiya Maa',
     deityImage: '/temple-assets/umiya_mata.png',
-    theme: 'royal-maroon',
+    theme: 'auto-poster',
     defaultStartTime: '15:00',
     defaultEndTime: '20:00',
     defaultTimings: [
@@ -218,7 +218,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Shree Krishna Sharanam Mamah',
     deityImage: '/temple-assets/shreenathji.png',
-    theme: 'festive-garland',
+    theme: 'auto-poster',
     defaultStartTime: '16:30',
     defaultEndTime: '20:00',
     defaultTimings: [
@@ -239,7 +239,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Om Gan Ganpataye Namaha',
     deityImage: '/temple-assets/ganesh.png',
-    theme: 'saffron-gold',
+    theme: 'auto-poster',
     defaultStartTime: '10:00',
     defaultEndTime: '13:30',
     defaultTimings: [
@@ -261,7 +261,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'Celebrating Our Sacred Temple Anniversary',
     shloka: 'Sarve Bhavantu Sukhinah',
     deityImage: '/temple-assets/anniversary.png',
-    theme: 'royal-maroon',
+    theme: 'auto-poster',
     defaultStartTime: '10:00',
     defaultEndTime: '13:30',
     defaultTimings: [
@@ -283,7 +283,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Divine Prana Pratishtha Anniversary',
     deityImage: '/temple-assets/patotsav.png',
-    theme: 'festive-garland',
+    theme: 'auto-poster',
     defaultStartTime: '09:30',
     defaultEndTime: '13:30',
     defaultTimings: [
@@ -305,7 +305,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'Hindu New Year Celebration',
     shloka: 'Shubha_Kruth Samvatsara Subhakankshalu',
     deityImage: '/temple-assets/ugadi.png',
-    theme: 'saffron-gold',
+    theme: 'auto-poster',
     defaultStartTime: '10:00',
     defaultEndTime: '13:00',
     defaultTimings: [
@@ -327,7 +327,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Yada Yada Hi Dharmasya Glanir Bhavati Bharata',
     deityImage: '/temple-assets/gita_jayanti.png',
-    theme: 'ivory-heritage',
+    theme: 'auto-poster',
     defaultStartTime: '10:00',
     defaultEndTime: '13:00',
     defaultTimings: [
@@ -349,7 +349,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Om Aim Hreem Kleem Chamundaye Vichche',
     deityImage: '/temple-assets/dussehra.png',
-    theme: 'royal-maroon',
+    theme: 'auto-poster',
     defaultStartTime: '17:30',
     defaultEndTime: '20:30',
     defaultTimings: [
@@ -371,7 +371,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'Festival of Lights & Prosperity',
     shloka: 'Om Shreem Mahalakshmyai Namaha',
     deityImage: '/temple-assets/laxmi_puja.png',
-    theme: 'royal-maroon',
+    theme: 'auto-poster',
     defaultStartTime: '17:30',
     defaultEndTime: '20:30',
     defaultTimings: [
@@ -392,7 +392,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Traditional Raas Garba & Doodh Poha Prasad',
     deityImage: '/temple-assets/sharad_purnima.png',
-    theme: 'festive-garland',
+    theme: 'auto-poster',
     defaultStartTime: '19:00',
     defaultEndTime: '23:00',
     defaultTimings: [
@@ -413,7 +413,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Ya Devi Sarvabhuteshu Shakti Rupena Samsthita',
     deityImage: '/temple-assets/durga_ashtami.png',
-    theme: 'royal-maroon',
+    theme: 'auto-poster',
     defaultStartTime: '17:00',
     defaultEndTime: '20:30',
     defaultTimings: [
@@ -434,7 +434,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'Join Us for Sacred Garba, Dandiya Raas & Aarti',
     shloka: 'Jai Ambe Gauri',
     deityImage: '/temple-assets/navratri_garba.png',
-    theme: 'saffron-gold',
+    theme: 'auto-poster',
     defaultStartTime: '19:30',
     defaultEndTime: '23:30',
     defaultTimings: [
@@ -455,7 +455,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'Nutan Varsh & Annakut Mahaotsav',
     shloka: 'Shree Govardhaneshwaraya Namaha',
     deityImage: '/temple-assets/annakut.png',
-    theme: 'festive-garland',
+    theme: 'auto-poster',
     defaultStartTime: '11:00',
     defaultEndTime: '14:30',
     defaultTimings: [
@@ -477,7 +477,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'All are cordially invited to',
     shloka: 'Shree Ram Jai Ram Jai Jai Ram',
     deityImage: '/temple-assets/ram_navami.png',
-    theme: 'saffron-gold',
+    theme: 'auto-poster',
     defaultStartTime: '10:30',
     defaultEndTime: '13:30',
     defaultTimings: [
@@ -499,7 +499,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'Divine Celestial Wedding Ceremony',
     shloka: 'Mangalam Kosalendraya Mahaniya Gunatmane',
     deityImage: '/temple-assets/ram_sita_kalyanam.png',
-    theme: 'festive-garland',
+    theme: 'auto-poster',
     defaultStartTime: '09:30',
     defaultEndTime: '13:30',
     defaultTimings: [
@@ -521,7 +521,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'Best Wishes for a Happy, Prosperous & Spiritual New Year',
     shloka: 'Nutan Varshabhinandan to the Entire HCC Family',
     deityImage: '/temple-assets/annakut.png',
-    theme: 'festive-garland',
+    theme: 'auto-poster',
     defaultStartTime: '09:00',
     defaultEndTime: '20:00',
     defaultTimings: [
@@ -542,7 +542,7 @@ export const DEFAULT_TEMPLATES = [
     subtitle: 'HCC Annual Community Diwali Celebration',
     shloka: 'Tamaso Ma Jyotirgamaya',
     deityImage: '/temple-assets/laxmi_puja.png',
-    theme: 'royal-maroon',
+    theme: 'auto-poster',
     defaultStartTime: '16:00',
     defaultEndTime: '21:30',
     defaultTimings: [
@@ -565,7 +565,7 @@ function getDefaultState() {
       defaultGroupJid: '',
       defaultGroupName: 'HCC Mandir Announcements',
       postToWhatsappStatus: false,
-      defaultTheme: 'saffron-gold',
+      defaultTheme: 'auto-poster',
       updatedAt: new Date().toISOString(),
     },
     templates: DEFAULT_TEMPLATES,
