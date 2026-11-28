@@ -85,6 +85,7 @@ export default function EventPublisherPage() {
   const { canEdit, isViewOnly } = useAuth();
   const hasEdit = canEdit('event_publisher');
   const viewOnly = isViewOnly('event_publisher');
+  const hasWhatsappPerm = canEdit('whatsapp_connect');
 
   const [loading, setLoading] = useState(true);
   const [rendering, setRendering] = useState(false);
@@ -101,6 +102,21 @@ export default function EventPublisherPage() {
   const [waGroups, setWaGroups] = useState([]);
   const [selectedWaGroups, setSelectedWaGroups] = useState(['hcc-main-announcements']);
   const [postToWaStatus, setPostToWaStatus] = useState(false);
+
+  // WhatsApp Device QR Connection state (restricted to whatsapp_connect permission)
+  const [waDeviceStatus, setWaDeviceStatus] = useState({
+    status: 'DISCONNECTED',
+    qrDataUrl: null,
+    connectedPhone: null,
+    connectedName: null,
+  });
+  const [connectingWaDevice, setConnectingWaDevice] = useState(false);
+  const [newWaGroupName, setNewWaGroupName] = useState('');
+  const [showAddWaGroup, setShowAddWaGroup] = useState(false);
+
+  // Custom extra caption words & manual override flag
+  const [customCaptionNotes, setCustomCaptionNotes] = useState('');
+  const [captionManuallyEdited, setCaptionManuallyEdited] = useState(false);
 
   // Filters & search
   const [templateSearch, setTemplateSearch] = useState('');
@@ -216,6 +232,7 @@ export default function EventPublisherPage() {
       mainSponsor,
       additionalSponsors,
       priestContact,
+      customCaptionNotes,
       uploadedFlyerBase64: uploadedFlyerBase64 || null,
       useUploadedFlyerAsFinal,
     };
@@ -237,12 +254,13 @@ export default function EventPublisherPage() {
     mainSponsor,
     additionalSponsorsText,
     priestContact,
+    customCaptionNotes,
     uploadedFlyerBase64,
     useUploadedFlyerAsFinal,
   ]);
 
   const triggerRenderPreview = useCallback(
-    async (customPayload = null) => {
+    async (customPayload = null, forceRebuildCaption = false) => {
       setRendering(true);
       try {
         const payload = customPayload || buildCurrentEventPayload();
@@ -257,7 +275,10 @@ export default function EventPublisherPage() {
         const data = await res.json();
         if (data.success) {
           setFlyerPreviewBase64(data.flyerBase64);
-          setWhatsappCaption(data.caption);
+          if (!captionManuallyEdited || forceRebuildCaption || !whatsappCaption) {
+            setWhatsappCaption(data.caption);
+            if (forceRebuildCaption) setCaptionManuallyEdited(false);
+          }
         } else {
           showNotice('error', data.error || 'Failed to render flyer preview');
         }
@@ -267,7 +288,7 @@ export default function EventPublisherPage() {
         setRendering(false);
       }
     },
-    [buildCurrentEventPayload]
+    [buildCurrentEventPayload, captionManuallyEdited, whatsappCaption]
   );
 
   const loadInitialData = useCallback(async () => {
@@ -286,8 +307,9 @@ export default function EventPublisherPage() {
         setOdooEvents(pubData.odooEvents || []);
         setWhatsappEnabled(!!pubData.settings?.whatsappAutoPostEnabled);
       }
-      if (waData.success && waData.config?.groups) {
-        setWaGroups(waData.config.groups);
+      if (waData.success) {
+        if (waData.config?.groups) setWaGroups(waData.config.groups);
+        if (waData.deviceStatus) setWaDeviceStatus(waData.deviceStatus);
       }
     } catch (err) {
       showNotice('error', 'Failed to load Event Publisher state: ' + err.message);
@@ -571,8 +593,129 @@ export default function EventPublisherPage() {
     }
   };
 
+  const handleConnectWhatsappDevice = async () => {
+    if (!hasWhatsappPerm) {
+      showNotice(
+        'error',
+        'Restricted: Only Administrators or users granted "WhatsApp Device & Broadcast" permission can connect WhatsApp.'
+      );
+      return;
+    }
+    setConnectingWaDevice(true);
+    try {
+      const res = await fetch('/api/event-publisher/whatsapp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'connect-device' }),
+      });
+      const data = await res.json();
+      if (data.success && data.deviceStatus) {
+        setWaDeviceStatus(data.deviceStatus);
+        showNotice(
+          'success',
+          data.deviceStatus.status === 'CONNECTED'
+            ? 'WhatsApp device connected!'
+            : 'Generating WhatsApp QR Code — scan with your phone in WhatsApp -> Linked Devices.'
+        );
+      } else {
+        showNotice('error', data.error || 'Failed to start WhatsApp connection.');
+      }
+    } catch (err) {
+      showNotice('error', err.message);
+    } finally {
+      setConnectingWaDevice(false);
+    }
+  };
+
+  const handleDisconnectWhatsappDevice = async () => {
+    if (!hasWhatsappPerm) return;
+    if (!window.confirm('Disconnect the linked WhatsApp device from the HCC Dashboard?')) return;
+    try {
+      const res = await fetch('/api/event-publisher/whatsapp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'disconnect-device' }),
+      });
+      const data = await res.json();
+      if (data.success && data.deviceStatus) {
+        setWaDeviceStatus(data.deviceStatus);
+        showNotice('success', 'WhatsApp device disconnected.');
+      }
+    } catch (err) {
+      showNotice('error', err.message);
+    }
+  };
+
+  const handleRefreshWhatsappGroups = async () => {
+    if (!hasWhatsappPerm) return;
+    try {
+      const res = await fetch('/api/event-publisher/whatsapp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'refresh-groups' }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        loadInitialData();
+        showNotice('success', 'Refreshed WhatsApp groups from linked device.');
+      }
+    } catch (err) {
+      showNotice('error', err.message);
+    }
+  };
+
+  const handleAddWhatsappGroup = async () => {
+    if (!hasWhatsappPerm || !newWaGroupName.trim()) return;
+    try {
+      const res = await fetch('/api/event-publisher/whatsapp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save-group',
+          name: newWaGroupName.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setWaGroups(data.groups || []);
+        setNewWaGroupName('');
+        setShowAddWaGroup(false);
+        showNotice('success', 'Added WhatsApp group to broadcast list.');
+      }
+    } catch (err) {
+      showNotice('error', err.message);
+    }
+  };
+
+  // Poll QR / Connection state while waiting for user to scan QR
+  useEffect(() => {
+    if (
+      !whatsappEnabled ||
+      (waDeviceStatus.status !== 'INITIALIZING' && waDeviceStatus.status !== 'QR_READY')
+    ) {
+      return;
+    }
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch('/api/event-publisher/whatsapp');
+        const data = await res.json();
+        if (data.success && data.deviceStatus) {
+          setWaDeviceStatus(data.deviceStatus);
+          if (data.config?.groups) setWaGroups(data.config.groups);
+        }
+      } catch {}
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [whatsappEnabled, waDeviceStatus.status]);
+
   const handleSendWhatsApp = async () => {
-    if (!hasEdit) return;
+    if (!hasWhatsappPerm) {
+      showNotice(
+        'error',
+        'Restricted: Only Administrators or users granted "WhatsApp Device & Broadcast" permission can broadcast to WhatsApp.'
+      );
+      return;
+    }
     setSendingWa(true);
     try {
       const res = await fetch('/api/event-publisher/whatsapp', {
@@ -1841,6 +1984,26 @@ export default function EventPublisherPage() {
             </div>
           </div>
 
+          {/* Extra Custom Words / Message for WhatsApp Caption */}
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+              <label style={{ ...labelStyle, marginBottom: 0 }}>
+                Additional Message / Custom Words for WhatsApp Post (Optional)
+              </label>
+              <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '500' }}>
+                Appended to WhatsApp Caption
+              </span>
+            </div>
+            <textarea
+              rows={2}
+              disabled={!hasEdit}
+              value={customCaptionNotes}
+              onChange={(e) => setCustomCaptionNotes(e.target.value)}
+              placeholder="Add any extra words, RSVP link, parking instructions, or special announcement lines for the WhatsApp caption..."
+              style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }}
+            />
+          </div>
+
           {/* Form Footer Actions */}
           <div
             style={{
@@ -2114,7 +2277,7 @@ export default function EventPublisherPage() {
                 border: '1px solid rgba(16, 185, 129, 0.35)',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '12px',
+                gap: '14px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -2124,57 +2287,243 @@ export default function EventPublisherPage() {
                       width: '8px',
                       height: '8px',
                       borderRadius: '50%',
-                      backgroundColor: 'var(--text-success)',
+                      backgroundColor:
+                        waDeviceStatus.status === 'CONNECTED'
+                          ? 'var(--text-success)'
+                          : 'var(--accent)',
                     }}
                   />
                   <span style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-primary)' }}>
-                    WhatsApp Group &amp; Status Broadcast
+                    WhatsApp Connection &amp; Broadcast
                   </span>
                 </div>
                 <span
                   style={{
                     fontSize: '11px',
                     fontWeight: '700',
-                    color: 'var(--text-success)',
-                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    color:
+                      waDeviceStatus.status === 'CONNECTED'
+                        ? 'var(--text-success)'
+                        : 'var(--accent)',
+                    backgroundColor:
+                      waDeviceStatus.status === 'CONNECTED'
+                        ? 'rgba(16, 185, 129, 0.12)'
+                        : 'var(--accent-glow)',
                     padding: '2px 8px',
                     borderRadius: '999px',
                   }}
                 >
-                  Auto-Post ON
+                  {waDeviceStatus.status === 'CONNECTED' ? 'Device Linked' : 'Web / QR Mode'}
                 </span>
               </div>
 
+              {/* Permission-Gated WhatsApp QR Device Connection Box */}
+              <div
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: '10px',
+                  backgroundColor: 'var(--bg-input)',
+                  border: '1px solid var(--border)',
+                }}
+              >
+                {hasWhatsappPerm ? (
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                      <div>
+                        <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                          {waDeviceStatus.status === 'CONNECTED'
+                            ? `Connected: ${waDeviceStatus.connectedName || 'HCC WhatsApp'} (${waDeviceStatus.connectedPhone || ''})`
+                            : waDeviceStatus.status === 'QR_READY'
+                            ? 'Scan QR Code with WhatsApp'
+                            : waDeviceStatus.status === 'INITIALIZING'
+                            ? 'Starting WhatsApp QR Session...'
+                            : 'No WhatsApp Phone Linked'}
+                        </div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          {waDeviceStatus.status === 'CONNECTED'
+                            ? 'Direct auto-posting to WhatsApp groups & 24h status is active.'
+                            : 'Link an official HCC phone via QR code for 1-click direct group posting.'}
+                        </div>
+                      </div>
+
+                      {waDeviceStatus.status === 'CONNECTED' ? (
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                          <button
+                            type="button"
+                            onClick={handleRefreshWhatsappGroups}
+                            style={{
+                              padding: '6px 10px',
+                              borderRadius: '8px',
+                              border: '1px solid var(--border)',
+                              backgroundColor: 'var(--bg-card)',
+                              color: 'var(--text-primary)',
+                              fontSize: '11.5px',
+                              fontWeight: '700',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Sync Groups
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleDisconnectWhatsappDevice}
+                            style={{
+                              padding: '6px 10px',
+                              borderRadius: '8px',
+                              border: '1px solid var(--border-error)',
+                              backgroundColor: 'var(--bg-error)',
+                              color: 'var(--text-error)',
+                              fontSize: '11.5px',
+                              fontWeight: '700',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Disconnect
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={connectingWaDevice}
+                          onClick={handleConnectWhatsappDevice}
+                          style={{
+                            padding: '7px 13px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            backgroundColor: 'var(--accent)',
+                            color: '#FFFFFF',
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {connectingWaDevice ? 'Generating QR...' : 'Connect WhatsApp QR'}
+                        </button>
+                      )}
+                    </div>
+
+                    {waDeviceStatus.status === 'QR_READY' && waDeviceStatus.qrDataUrl && (
+                      <div
+                        style={{
+                          marginTop: '12px',
+                          padding: '14px',
+                          borderRadius: '10px',
+                          backgroundColor: '#FFFFFF',
+                          textAlign: 'center',
+                          border: '1px solid var(--border)',
+                        }}
+                      >
+                        <img
+                          src={waDeviceStatus.qrDataUrl}
+                          alt="WhatsApp QR Code"
+                          style={{ width: '210px', height: '210px', margin: '0 auto', display: 'block' }}
+                        />
+                        <div style={{ fontSize: '11.5px', fontWeight: '700', color: '#1D1D1F', marginTop: '8px' }}>
+                          Open WhatsApp on Phone &rarr; Linked Devices &rarr; Link a Device
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span>
+                      <strong>WhatsApp Device Connection Restricted:</strong> Only Administrators or users granted <em>WhatsApp Device &amp; Broadcast</em> permission in User Management can link or broadcast to WhatsApp.
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Target WhatsApp Groups List */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                  Target HCC WhatsApp Groups:
-                </div>
-                {waGroups.map((grp) => (
-                  <label
-                    key={grp.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      fontSize: '12.5px',
-                      color: 'var(--text-primary)',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedWaGroups.includes(grp.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedWaGroups([...selectedWaGroups, grp.id]);
-                        } else {
-                          setSelectedWaGroups(selectedWaGroups.filter((id) => id !== grp.id));
-                        }
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '11.5px', fontWeight: '700', color: 'var(--text-secondary)' }}>
+                    Target HCC WhatsApp Groups:
+                  </span>
+                  {hasWhatsappPerm && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAddWaGroup(!showAddWaGroup)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: 'var(--accent)',
+                        fontSize: '11.5px',
+                        fontWeight: '700',
+                        cursor: 'pointer',
                       }}
+                    >
+                      {showAddWaGroup ? 'Cancel' : '+ Add Group'}
+                    </button>
+                  )}
+                </div>
+
+                {showAddWaGroup && hasWhatsappPerm && (
+                  <div style={{ display: 'flex', gap: '6px', marginBottom: '4px' }}>
+                    <input
+                      type="text"
+                      value={newWaGroupName}
+                      onChange={(e) => setNewWaGroupName(e.target.value)}
+                      placeholder="Group Name (e.g. HCC Youth & Cultural)"
+                      style={{ ...inputStyle, padding: '6px 10px', fontSize: '12px', flex: 1 }}
                     />
-                    <span style={{ fontWeight: '600' }}>{grp.name}</span>
-                  </label>
-                ))}
+                    <button
+                      type="button"
+                      onClick={handleAddWhatsappGroup}
+                      style={{
+                        padding: '6px 12px',
+                        borderRadius: '8px',
+                        border: 'none',
+                        backgroundColor: 'var(--accent)',
+                        color: '#FFFFFF',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Add
+                    </button>
+                  </div>
+                )}
+
+                <div style={{ maxHeight: '130px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                  {waGroups.map((grp) => (
+                    <label
+                      key={grp.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        fontSize: '12.5px',
+                        color: 'var(--text-primary)',
+                        cursor: hasWhatsappPerm ? 'pointer' : 'not-allowed',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        disabled={!hasWhatsappPerm}
+                        checked={selectedWaGroups.includes(grp.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedWaGroups([...selectedWaGroups, grp.id]);
+                          } else {
+                            setSelectedWaGroups(selectedWaGroups.filter((id) => id !== grp.id));
+                          }
+                        }}
+                      />
+                      <span style={{ fontWeight: '600' }}>{grp.name}</span>
+                      {grp.participantsCount ? (
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                          ({grp.participantsCount})
+                        </span>
+                      ) : null}
+                    </label>
+                  ))}
+                </div>
+
                 <label
                   style={{
                     display: 'flex',
@@ -2182,12 +2531,13 @@ export default function EventPublisherPage() {
                     gap: '8px',
                     fontSize: '12.5px',
                     color: 'var(--text-secondary)',
-                    cursor: 'pointer',
+                    cursor: hasWhatsappPerm ? 'pointer' : 'not-allowed',
                     marginTop: '4px',
                   }}
                 >
                   <input
                     type="checkbox"
+                    disabled={!hasWhatsappPerm}
                     checked={postToWaStatus}
                     onChange={(e) => setPostToWaStatus(e.target.checked)}
                   />
@@ -2195,19 +2545,48 @@ export default function EventPublisherPage() {
                 </label>
               </div>
 
+              {/* Editable WhatsApp Announcement Caption Box */}
               <div>
-                <label style={labelStyle}>WhatsApp Announcement Caption</label>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                  <label style={{ ...labelStyle, marginBottom: 0 }}>
+                    WhatsApp Announcement Caption (Freely Add or Edit Words)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => triggerRenderPreview(null, true)}
+                    title="Reset caption back to auto-generated event details"
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--accent)',
+                      fontSize: '11px',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Reset Auto-Caption
+                  </button>
+                </div>
                 <textarea
-                  rows={4}
+                  rows={6}
                   value={whatsappCaption}
-                  onChange={(e) => setWhatsappCaption(e.target.value)}
-                  style={{ ...inputStyle, fontFamily: 'monospace', fontSize: '12px' }}
+                  onChange={(e) => {
+                    setWhatsappCaption(e.target.value);
+                    setCaptionManuallyEdited(true);
+                  }}
+                  placeholder="Type or edit the WhatsApp message caption here..."
+                  style={{ ...inputStyle, fontFamily: 'monospace', fontSize: '12px', lineHeight: 1.45, resize: 'vertical' }}
                 />
+                {captionManuallyEdited && (
+                  <div style={{ fontSize: '11px', color: 'var(--accent)', marginTop: '4px', fontWeight: '600' }}>
+                    Custom caption edits active (your custom words are preserved when updating the flyer image).
+                  </div>
+                )}
               </div>
 
               <button
                 type="button"
-                disabled={!hasEdit || sendingWa}
+                disabled={!hasWhatsappPerm || sendingWa}
                 onClick={handleSendWhatsApp}
                 style={{
                   width: '100%',
@@ -2218,10 +2597,15 @@ export default function EventPublisherPage() {
                   color: '#FFFFFF',
                   fontSize: '13px',
                   fontWeight: '700',
-                  cursor: hasEdit ? 'pointer' : 'not-allowed',
+                  cursor: hasWhatsappPerm ? 'pointer' : 'not-allowed',
+                  opacity: hasWhatsappPerm ? 1 : 0.55,
                 }}
               >
-                {sendingWa ? 'Posting to WhatsApp...' : 'Post Flyer & Caption to WhatsApp Group'}
+                {sendingWa
+                  ? 'Posting to WhatsApp...'
+                  : waDeviceStatus.status === 'CONNECTED'
+                  ? 'Post Flyer & Caption Directly to WhatsApp Group'
+                  : 'Post Flyer & Caption to WhatsApp'}
               </button>
             </div>
           ) : (
@@ -2229,18 +2613,42 @@ export default function EventPublisherPage() {
               style={{
                 ...cardStyle,
                 padding: '16px',
-                backgroundColor: 'var(--bg-input)',
-                fontSize: '12.5px',
-                color: 'var(--text-secondary)',
-                lineHeight: 1.5,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
               }}
             >
-              <div style={{ fontWeight: '700', color: 'var(--text-primary)', marginBottom: '4px' }}>
-                Website-Only Mode Active (WhatsApp Auto-Post is OFF)
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-secondary)' }}>
+                  WhatsApp Caption (Editable for Manual Sharing)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => triggerRenderPreview(null, true)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--accent)',
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Reset Auto-Caption
+                </button>
               </div>
-              <div>
-                Flyers and schedules publish exclusively to{' '}
-                <strong style={{ color: 'var(--text-primary)' }}>knoxvillemandir.org/event</strong>. You can still download the HD flyer or copy the WhatsApp caption above, or switch to Tab 2 to import flyers posted manually on WhatsApp.
+              <textarea
+                rows={5}
+                value={whatsappCaption}
+                onChange={(e) => {
+                  setWhatsappCaption(e.target.value);
+                  setCaptionManuallyEdited(true);
+                }}
+                placeholder="Edit caption or add more words before clicking Copy WA Caption..."
+                style={{ ...inputStyle, fontFamily: 'monospace', fontSize: '12px', lineHeight: 1.45, resize: 'vertical' }}
+              />
+              <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                <strong>Website-Only Mode Active:</strong> You can freely add or edit words in the caption above and click <strong>Copy WA Caption</strong>, or turn <strong>WhatsApp Auto-Post ON</strong> at the top right to link a WhatsApp device via QR code.
               </div>
             </div>
           )}

@@ -522,5 +522,10 @@ export function buildWhatsAppAnnouncementCaption(eventData = {}) {
     `*Website:* https://www.knoxvillemandir.org/event`
   );
 
+  const customExtraNotes = (eventData.customCaptionNotes || '').trim();
+  if (customExtraNotes) {
+    lines.push(``, customExtraNotes);
+  }
+
   return lines.join('\n');
 }
