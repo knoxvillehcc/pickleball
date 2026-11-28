@@ -6,7 +6,9 @@ import { useAuth } from '@/components/ClientLayout';
 const DEITY_ARTWORK_OPTIONS = [
   { label: 'Shree Satyanarayan Bhagwan', value: '/temple-assets/satyanarayan.png' },
   { label: 'Lord Balaji & Mahalakshmi', value: '/temple-assets/balaji.png' },
-  { label: 'Sacred Havan Kund', value: '/temple-assets/havan.png' },
+  { label: 'Sacred Havan Kund (Copper)', value: '/temple-assets/havan.png' },
+  { label: 'Sacred Havan Kund (Marigold Altar)', value: '/temple-assets/havan_alt1.png' },
+  { label: 'Sacred Havan Kund (Evening Puja)', value: '/temple-assets/havan_alt2.png' },
   { label: 'Mata Tulsi & Lord Vishnu (Tulsi Vivah)', value: '/temple-assets/tulsi_vivah.png' },
   { label: 'Shree Umiya Mataji', value: '/temple-assets/umiya_mata.png' },
   { label: 'Shreenathji Bhagwan', value: '/temple-assets/shreenathji.png' },
@@ -1923,7 +1925,7 @@ export default function EventPublisherPage() {
           <div style={{ ...cardStyle, padding: '18px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
               <span style={{ fontSize: '11.5px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-secondary)' }}>
-                Live HD Temple Flyer (1080×1350)
+                Live HD Devotional Poster (1080×1920)
               </span>
               <button
                 type="button"
@@ -1957,7 +1959,7 @@ export default function EventPublisherPage() {
                 overflow: 'hidden',
                 backgroundColor: '#141416',
                 border: '1px solid var(--border)',
-                aspectRatio: '4 / 5',
+                aspectRatio: '9 / 16',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
