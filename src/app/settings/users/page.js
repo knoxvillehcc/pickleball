@@ -15,6 +15,7 @@ const HCC_PAGES = [
   { key: 'navratri_vendors',label: 'Navratri Vendors',     desc: 'Vendor booth reservations, reports & refunds' },
   { key: 'navratri_aarti',  label: 'Daily Maha Aarti',     desc: 'Daily Maha Aarti bidding, winner management & iPad payment reconciliation' },
   { key: 'led_ads',         label: 'LED Screen Ads',       desc: 'LED advertisement registrations' },
+  { key: 'event_publisher', label: 'Event Flyers & Website', desc: 'Design temple flyers, edit timings/sponsors, update knoxvillemandir.org & WhatsApp' },
   { key: 'expenses',        label: 'Expenses & Accounts', desc: 'Enter and manage event expenses & utility bills' },
   { key: 'settings',        label: 'Settings',             desc: 'App settings' },
 ];
