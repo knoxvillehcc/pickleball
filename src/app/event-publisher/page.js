@@ -322,9 +322,11 @@ export default function EventPublisherPage() {
         }
 
         const generatedCaption = buildClientCaption(payload);
-        if (!captionManuallyEdited || forceRebuildCaption || !whatsappCaption) {
+        if (!captionManuallyEdited || forceRebuildCaption) {
           setWhatsappCaption(generatedCaption);
           if (forceRebuildCaption) setCaptionManuallyEdited(false);
+        } else {
+          setWhatsappCaption((prev) => prev || generatedCaption);
         }
 
         if (showSuccessToast) {
@@ -336,7 +338,7 @@ export default function EventPublisherPage() {
         setRendering(false);
       }
     },
-    [buildCurrentEventPayload, buildClientCaption, captionManuallyEdited, whatsappCaption]
+    [buildCurrentEventPayload, buildClientCaption, captionManuallyEdited]
   );
 
   const loadInitialData = useCallback(async () => {

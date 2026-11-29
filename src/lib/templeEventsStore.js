@@ -579,6 +579,14 @@ function getSupabaseConfig() {
   return { url, key };
 }
 
+function normalizeLoadedTemplates(list) {
+  const legacyThemes = new Set(['royal-maroon', 'saffron-gold', 'festive-garland', 'ivory-heritage']);
+  return list.map((t) => ({
+    ...t,
+    theme: !t.theme || legacyThemes.has(t.theme) ? 'auto-poster' : t.theme,
+  }));
+}
+
 export async function getEventPublisherState() {
   const { url, key } = getSupabaseConfig();
   if (url && key) {
@@ -600,11 +608,12 @@ export async function getEventPublisherState() {
             ? JSON.parse(rows[0].value)
             : rows[0].value;
           const defaults = getDefaultState();
+          const rawTemplates = Array.isArray(parsed.templates) && parsed.templates.length > 0
+            ? parsed.templates
+            : defaults.templates;
           return {
             settings: { ...defaults.settings, ...(parsed.settings || {}) },
-            templates: Array.isArray(parsed.templates) && parsed.templates.length > 0
-              ? parsed.templates
-              : defaults.templates,
+            templates: normalizeLoadedTemplates(rawTemplates),
             savedEvents: Array.isArray(parsed.savedEvents) ? parsed.savedEvents : [],
           };
         }
@@ -619,11 +628,12 @@ export async function getEventPublisherState() {
     const raw = await fs.readFile(LOCAL_FALLBACK_PATH, 'utf8');
     const parsed = JSON.parse(raw);
     const defaults = getDefaultState();
+    const rawTemplates = Array.isArray(parsed.templates) && parsed.templates.length > 0
+      ? parsed.templates
+      : defaults.templates;
     return {
       settings: { ...defaults.settings, ...(parsed.settings || {}) },
-      templates: Array.isArray(parsed.templates) && parsed.templates.length > 0
-        ? parsed.templates
-        : defaults.templates,
+      templates: normalizeLoadedTemplates(rawTemplates),
       savedEvents: Array.isArray(parsed.savedEvents) ? parsed.savedEvents : [],
     };
   } catch {
