@@ -395,44 +395,44 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
     ctx.fillRect(0, 1180, width, height - 1180);
   }
 
-  // 3. Draw Top-Left Circular White HCC Emblem (74×74 at x=42, y=13) with Antique Gold Ring
-  const logoCx = 42 + 37;
-  const logoCy = 13 + 37;
+  // 3. Draw Top-Left Circular White HCC Emblem (64×64 at x=42, y=18 — exact match to HCC_Devotional_Posters.pdf)
+  const logoCx = 42 + 32;
+  const logoCy = 18 + 32;
   ctx.save();
   ctx.beginPath();
-  ctx.arc(logoCx, logoCy, 37, 0, Math.PI * 2);
+  ctx.arc(logoCx, logoCy, 32, 0, Math.PI * 2);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
   ctx.clip();
   if (logoImg) {
-    ctx.drawImage(logoImg, 44, 15, 70, 70);
+    ctx.drawImage(logoImg, 44, 20, 60, 60);
   }
   ctx.restore();
 
-  // Subtle gold ring around HCC Emblem matching header accent
+  // Hairline gold accent ring around emblem
   ctx.save();
   ctx.beginPath();
-  ctx.arc(logoCx, logoCy, 37, 0, Math.PI * 2);
+  ctx.arc(logoCx, logoCy, 32, 0, Math.PI * 2);
   ctx.strokeStyle = accentGold;
-  ctx.lineWidth = 2;
-  ctx.globalAlpha = 0.9;
+  ctx.lineWidth = 1.2;
+  ctx.globalAlpha = 0.45;
   ctx.stroke();
   ctx.restore();
 
-  // 4. Draw Top Header Text & Right Gold Rule (aligned cleanly with emblem)
+  // 4. Draw Top Header Text & Right Gold Rule (aligned flush with 64×64 emblem)
   ctx.fillStyle = titleColor;
-  ctx.font = `700 24px ${SANS_FONT}`;
-  drawTrackedText(ctx, 'HINDU COMMUNITY CENTER', 136, 46, 2.6, 'left');
+  ctx.font = `700 24.5px ${SANS_FONT}`;
+  drawTrackedText(ctx, 'HINDU COMMUNITY CENTER', 128, 47, 2.5, 'left');
 
   ctx.fillStyle = accentGold;
-  ctx.font = `600 17.5px ${SANS_FONT}`;
-  drawTrackedText(ctx, 'OF KNOXVILLE', 136, 75, 5.8, 'left');
+  ctx.font = `500 18px ${SANS_FONT}`;
+  drawTrackedText(ctx, 'OF KNOXVILLE', 128, 76, 5.6, 'left');
 
   ctx.strokeStyle = accentGold;
   ctx.globalAlpha = 0.72;
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(715, 50);
+  ctx.moveTo(705, 50);
   ctx.lineTo(1034, 50);
   ctx.stroke();
   ctx.globalAlpha = 1.0;
