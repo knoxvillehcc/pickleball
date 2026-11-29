@@ -246,6 +246,48 @@ export function splitPosterTitle(fullTitle = '') {
 }
 
 const imageCache = new Map();
+let fontsLoadPromise = null;
+
+/**
+ * Ensures Google Fonts (`Cormorant Garamond` + `Plus Jakarta Sans`) are
+ * loaded into `document.fonts` before rendering onto HTML5 Canvas.
+ */
+function ensurePosterFontsLoaded() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.resolve();
+  }
+  if (fontsLoadPromise) return fontsLoadPromise;
+
+  fontsLoadPromise = (async () => {
+    try {
+      const linkId = 'hcc-poster-google-fonts';
+      if (!document.getElementById(linkId)) {
+        const link = document.createElement('link');
+        link.id = linkId;
+        link.rel = 'stylesheet';
+        link.href =
+          'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
+        document.head.appendChild(link);
+      }
+
+      if (document.fonts && document.fonts.load) {
+        await Promise.allSettled([
+          document.fonts.load('400 34px "Plus Jakarta Sans"'),
+          document.fonts.load('600 34px "Plus Jakarta Sans"'),
+          document.fonts.load('700 25px "Plus Jakarta Sans"'),
+          document.fonts.load('600 156px "Cormorant Garamond"'),
+          document.fonts.load('italic 500 78px "Cormorant Garamond"'),
+          document.fonts.load('italic 500 40px "Cormorant Garamond"'),
+        ]);
+        await document.fonts.ready;
+      }
+    } catch {
+      // Graceful fallback to system serif/sans if offline
+    }
+  })();
+
+  return fontsLoadPromise;
+}
 
 function loadBrowserImage(src) {
   if (!src) return Promise.resolve(null);
@@ -295,6 +337,11 @@ function drawTrackedText(ctx, text, x, y, trackingPx = 0, align = 'left') {
  */
 export async function renderDevotionalPosterInBrowser(eventData = {}) {
   if (typeof window === 'undefined') return null;
+
+  await ensurePosterFontsLoaded();
+
+  const SERIF_FONT = '"Cormorant Garamond", Georgia, "Times New Roman", serif';
+  const SANS_FONT = '"Plus Jakarta Sans", "Open Sans", "Inter", Arial, sans-serif';
 
   const width = 1080;
   const height = 1920;
@@ -348,33 +395,45 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
     ctx.fillRect(0, 1180, width, height - 1180);
   }
 
-  // 3. Draw Top-Left Circular White HCC Emblem (72×72 at x=36, y=14)
+  // 3. Draw Top-Left Circular White HCC Emblem (74×74 at x=42, y=13) with Antique Gold Ring
+  const logoCx = 42 + 37;
+  const logoCy = 13 + 37;
   ctx.save();
   ctx.beginPath();
-  ctx.arc(36 + 36, 14 + 36, 36, 0, Math.PI * 2);
+  ctx.arc(logoCx, logoCy, 37, 0, Math.PI * 2);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
   ctx.clip();
   if (logoImg) {
-    ctx.drawImage(logoImg, 38, 16, 68, 68);
+    ctx.drawImage(logoImg, 44, 15, 70, 70);
   }
   ctx.restore();
 
-  // 4. Draw Top Header Text & Right Gold Rule
+  // Subtle gold ring around HCC Emblem matching header accent
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(logoCx, logoCy, 37, 0, Math.PI * 2);
+  ctx.strokeStyle = accentGold;
+  ctx.lineWidth = 2;
+  ctx.globalAlpha = 0.9;
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Draw Top Header Text & Right Gold Rule (aligned cleanly with emblem)
   ctx.fillStyle = titleColor;
-  ctx.font = '600 25px "Open Sans", "Inter", "Segoe UI", Arial, sans-serif';
-  drawTrackedText(ctx, 'HINDU COMMUNITY CENTER', 132, 48, 2.5, 'left');
+  ctx.font = `700 24px ${SANS_FONT}`;
+  drawTrackedText(ctx, 'HINDU COMMUNITY CENTER', 136, 46, 2.6, 'left');
 
   ctx.fillStyle = accentGold;
-  ctx.font = '400 18.5px "Open Sans", "Inter", "Segoe UI", Arial, sans-serif';
-  drawTrackedText(ctx, 'OF KNOXVILLE', 132, 77, 5.5, 'left');
+  ctx.font = `600 17.5px ${SANS_FONT}`;
+  drawTrackedText(ctx, 'OF KNOXVILLE', 136, 75, 5.8, 'left');
 
   ctx.strokeStyle = accentGold;
-  ctx.globalAlpha = 0.78;
+  ctx.globalAlpha = 0.72;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.moveTo(705, 51);
-  ctx.lineTo(1032, 51);
+  ctx.moveTo(715, 50);
+  ctx.lineTo(1034, 50);
   ctx.stroke();
   ctx.globalAlpha = 1.0;
 
@@ -383,40 +442,39 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
   const titleX = align === 'center' ? 540 : 66;
 
   ctx.fillStyle = accentGold;
-  ctx.font = '600 23.5px "Open Sans", "Inter", "Segoe UI", Arial, sans-serif';
-  drawTrackedText(ctx, subtitle, titleX, 1130, 5.2, align);
+  ctx.font = `600 22.5px ${SANS_FONT}`;
+  drawTrackedText(ctx, subtitle, titleX, 1126, 5.2, align);
 
-  // 6. Two-Tier Devotional Editorial Title
+  // 6. Two-Tier Devotional Editorial Title (Cormorant Garamond Display)
   const { topItalic, bottomMain } = splitPosterTitle(eventData.title || 'Shree Satyanarayan Katha');
 
   ctx.fillStyle = titleColor;
   ctx.textAlign = align;
 
   if (topItalic) {
-    let topSize = topItalic.length > 22 ? 64 : 78;
-    ctx.font = `italic 400 ${topSize}px Georgia, "Times New Roman", serif`;
-    // Auto-scale if wider than 948px
-    while (ctx.measureText(topItalic).width > 948 && topSize > 42) {
+    let topSize = topItalic.length > 22 ? 68 : 84;
+    ctx.font = `italic 500 ${topSize}px ${SERIF_FONT}`;
+    while (ctx.measureText(topItalic).width > 948 && topSize > 44) {
       topSize -= 4;
-      ctx.font = `italic 400 ${topSize}px Georgia, "Times New Roman", serif`;
+      ctx.font = `italic 500 ${topSize}px ${SERIF_FONT}`;
     }
-    ctx.fillText(topItalic, titleX, 1206);
+    ctx.fillText(topItalic, titleX, 1204);
   }
 
-  let mainSize = 158;
-  ctx.font = `400 ${mainSize}px Georgia, "Times New Roman", serif`;
-  while (ctx.measureText(bottomMain).width > 952 && mainSize > 64) {
+  let mainSize = 166;
+  ctx.font = `600 ${mainSize}px ${SERIF_FONT}`;
+  while (ctx.measureText(bottomMain).width > 952 && mainSize > 68) {
     mainSize -= 6;
-    ctx.font = `400 ${mainSize}px Georgia, "Times New Roman", serif`;
+    ctx.font = `600 ${mainSize}px ${SERIF_FONT}`;
   }
-  const mainY = topItalic ? 1338 : 1295;
+  const mainY = topItalic ? 1336 : 1295;
   ctx.fillText(bottomMain, titleX, mainY);
 
   // 7. Event Date ("MONDAY, MARCH 2, 2026")
   const displayDate = formatPosterDisplayDate(eventData.eventDate || eventData.date || '');
   ctx.fillStyle = accentGold;
-  ctx.font = '600 31.5px "Open Sans", "Inter", "Segoe UI", Arial, sans-serif';
-  drawTrackedText(ctx, displayDate, titleX, 1400, 3.0, align);
+  ctx.font = `600 29.5px ${SANS_FONT}`;
+  drawTrackedText(ctx, displayDate, titleX, 1400, 3.2, align);
 
   // 8. Hairline Divider Above Schedule
   ctx.strokeStyle = titleColor;
@@ -461,20 +519,20 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
     const y = scheduleStartY + idx * rowStep;
     ctx.fillStyle = titleColor;
     ctx.textAlign = 'left';
-    ctx.font = '400 34.5px "Open Sans", "Inter", "Segoe UI", Arial, sans-serif';
+    ctx.font = `400 33.5px ${SANS_FONT}`;
     ctx.fillText(r.label, 69, y);
 
     if (r.time) {
       ctx.textAlign = 'right';
-      ctx.font = '600 36px "Open Sans", "Inter", "Segoe UI", Arial, sans-serif';
+      ctx.font = `600 34.5px ${SANS_FONT}`;
       ctx.fillText(r.time, 1011, y);
     }
   });
 
-  const closingY = scheduleStartY + maxRows.length * rowStep + 4;
+  const closingY = scheduleStartY + maxRows.length * rowStep + 6;
   ctx.fillStyle = accentGold;
   ctx.textAlign = 'left';
-  ctx.font = 'italic 400 40.5px Georgia, "Times New Roman", serif';
+  ctx.font = `italic 500 42px ${SERIF_FONT}`;
   ctx.fillText(closingItalicLine, 69, closingY);
 
   // Optional Ganesh Sanskrit Shloka graphic (from Page 6 of HCC_Devotional_Posters.pdf)
@@ -484,8 +542,8 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
 
   // 10. Sponsors Block
   ctx.fillStyle = accentGold;
-  ctx.font = '600 22px "Open Sans", "Inter", "Segoe UI", Arial, sans-serif';
-  drawTrackedText(ctx, 'SPONSORS', 69, 1736, 4.2, 'left');
+  ctx.font = `600 21px ${SANS_FONT}`;
+  drawTrackedText(ctx, 'SPONSORS', 69, 1736, 4.4, 'left');
 
   const sponsorMode = eventData.sponsorMode || 'list';
   const mainSponsor = (eventData.mainSponsor || '').trim();
@@ -518,12 +576,12 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
   }
 
   const visibleSponsorLines = sponsorLines.slice(0, 3);
-  const spFontSize = visibleSponsorLines.length >= 3 ? 25 : 30.5;
+  const spFontSize = visibleSponsorLines.length >= 3 ? 24.5 : 29.5;
   const spStep = visibleSponsorLines.length >= 3 ? 30 : 36;
 
   ctx.fillStyle = titleColor;
   ctx.textAlign = 'left';
-  ctx.font = `400 ${spFontSize}px "Open Sans", "Inter", "Segoe UI", Arial, sans-serif`;
+  ctx.font = `400 ${spFontSize}px ${SANS_FONT}`;
   visibleSponsorLines.forEach((line, idx) => {
     ctx.fillText(line, 69, 1775 + idx * spStep);
   });
@@ -540,11 +598,11 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
 
   ctx.fillStyle = titleColor;
   ctx.textAlign = 'left';
-  ctx.font = '400 24px "Open Sans", "Inter", "Segoe UI", Arial, sans-serif';
+  ctx.font = `400 23.5px ${SANS_FONT}`;
   ctx.fillText('8580 Hickory Creek Road, Lenoir City, TN 37771', 66, 1888);
 
   ctx.textAlign = 'right';
-  ctx.font = '600 28.8px "Open Sans", "Inter", "Segoe UI", Arial, sans-serif';
+  ctx.font = `600 27.5px ${SANS_FONT}`;
   ctx.fillText('865-988-3820', 1014, 1888);
 
   return canvas.toDataURL('image/jpeg', 0.94);
