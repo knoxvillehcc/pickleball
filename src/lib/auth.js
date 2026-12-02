@@ -3,8 +3,56 @@ import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 
 const COOKIE_NAME = 'hcc_access';
-const JWT_SECRET  = new TextEncoder().encode(process.env.JWT_SECRET || 'fallback-dev-secret-change-in-prod');
 const EXPIRES_IN  = '8h'; // session lasts 8 hours
+
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('CRITICAL SECURITY ERROR: JWT_SECRET environment variable is not configured.');
+    }
+    return new TextEncoder().encode('dev-only-local-secret-never-use-in-prod');
+  }
+  return new TextEncoder().encode(secret);
+}
+
+// Short 15-second cache for live user active/permission revocation checks
+const userSessionCache = new Map();
+const SESSION_CACHE_TTL_MS = 15 * 1000;
+
+async function fetchLiveUserSession(userId) {
+  if (!userId) return null;
+  const cached = userSessionCache.get(String(userId));
+  if (cached && Date.now() - cached.fetchedAt < SESSION_CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  const SUPABASE_URL = process.env.SUPABASE_URL;
+  const KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_ANON_KEY;
+  if (!SUPABASE_URL || !KEY) return null;
+
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/hcc_users?id=eq.${encodeURIComponent(userId)}&select=id,email,name,role,allowed_pages,active&limit=1`,
+      {
+        headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
+        cache: 'no-store',
+      }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const user = rows?.[0] || null;
+    userSessionCache.set(String(userId), { data: user, fetchedAt: Date.now() });
+    return user;
+  } catch {
+    return null;
+  }
+}
+
+export function invalidateUserSessionCache(userId) {
+  if (userId) userSessionCache.delete(String(userId));
+  else userSessionCache.clear();
+}
 
 // ── PIN helpers ────────────────────────────────────────────────────────────────
 export async function hashPin(pin) {
@@ -21,12 +69,12 @@ export async function generateToken(payload) {
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(EXPIRES_IN)
-    .sign(JWT_SECRET);
+    .sign(getJwtSecret());
 }
 
 export async function verifyToken(token) {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, getJwtSecret());
     return payload;
   } catch {
     return null;
@@ -39,7 +87,7 @@ export async function setAuthCookie(token) {
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure:   process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: 'strict',
     maxAge:   60 * 60 * 8, // 8 hours
     path:     '/',
   });
@@ -136,15 +184,36 @@ export async function getSessionAndPermissions(requiredSlug, options = {}) {
   const payload = await verifyToken(token);
   if (!payload) return { success: false, error: 'Session expired', status: 401 };
 
-  if (payload.role === 'super_admin') {
-    return { success: true, user: payload, canEdit: true, isViewOnly: false };
+  // Re-validate live active status and permissions against hcc_users (15s cache)
+  let effectiveUser = payload;
+  if (payload.id) {
+    const liveUser = await fetchLiveUserSession(payload.id);
+    if (liveUser) {
+      if (!liveUser.active) {
+        return { success: false, error: 'Account deactivated — session revoked', status: 401 };
+      }
+      let livePages = liveUser.allowed_pages;
+      if (typeof livePages === 'string') {
+        try { livePages = JSON.parse(livePages); } catch { livePages = []; }
+      }
+      if (!Array.isArray(livePages)) livePages = [];
+      effectiveUser = {
+        ...payload,
+        role: liveUser.role || payload.role,
+        allowedPages: liveUser.role === 'super_admin' ? ['*'] : livePages,
+      };
+    }
+  }
+
+  if (effectiveUser.role === 'super_admin') {
+    return { success: true, user: effectiveUser, canEdit: true, isViewOnly: false };
   }
 
   if (requiredSlug) {
     const slugs = Array.isArray(requiredSlug) ? requiredSlug : [requiredSlug];
     
     // Check if user has access to at least one of the required slugs
-    const match = slugs.map(slug => ({ slug, ...checkPagePermission(payload, slug) })).find(m => m.canAccess);
+    const match = slugs.map(slug => ({ slug, ...checkPagePermission(effectiveUser, slug) })).find(m => m.canAccess);
     
     if (!match) {
       return { success: false, error: 'Forbidden — insufficient permissions', status: 403 };
@@ -162,10 +231,10 @@ export async function getSessionAndPermissions(requiredSlug, options = {}) {
       }
     }
 
-    return { success: true, user: payload, canEdit: match.canEdit, isViewOnly: match.isViewOnly };
+    return { success: true, user: effectiveUser, canEdit: match.canEdit, isViewOnly: match.isViewOnly };
   }
 
-  return { success: true, user: payload, canEdit: true, isViewOnly: false };
+  return { success: true, user: effectiveUser, canEdit: true, isViewOnly: false };
 }
 
 /**

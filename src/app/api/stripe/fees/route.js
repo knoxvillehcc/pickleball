@@ -15,14 +15,14 @@
  */
 
 import { NextResponse } from 'next/server';
+import { getSessionAndPermissions } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
-  // Auth check
-  const role = request.headers.get('x-user-role');
-  if (role !== 'super_admin') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+  const auth = await getSessionAndPermissions('stripe');
+  if (!auth.success || auth.user?.role !== 'super_admin') {
+    return NextResponse.json({ error: auth.error || 'Unauthorized' }, { status: auth.status || 403 });
   }
 
   try {

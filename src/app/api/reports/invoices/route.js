@@ -14,6 +14,7 @@
 
 import { NextResponse } from 'next/server';
 import { getCredentials, odooAuth, odooCall } from '@/lib/odooClient';
+import { getSessionAndPermissions } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
@@ -64,6 +65,11 @@ async function setCachedReport(startDate, endDate, data) {
 }
 
 export async function GET(request) {
+  const auth = await getSessionAndPermissions(['stripe', 'reports']);
+  if (!auth.success) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status || 403 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const startDate = searchParams.get('start');

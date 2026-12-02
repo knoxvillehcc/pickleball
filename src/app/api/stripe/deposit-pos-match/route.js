@@ -23,6 +23,7 @@
 
 import { NextResponse } from 'next/server';
 import { getCredentials, odooAuth, odooCall } from '@/lib/odooClient';
+import { getSessionAndPermissions } from '@/lib/auth';
 import Stripe from 'stripe';
 
 export const dynamic = 'force-dynamic';
@@ -95,6 +96,11 @@ function shortSessionLabel(name) {
 }
 
 export async function GET(request) {
+  const auth = await getSessionAndPermissions('stripe');
+  if (!auth.success) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status || 403 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const start = searchParams.get('start');
@@ -168,6 +174,7 @@ export async function GET(request) {
             checkTotal: 0,
             ccCount: 0,
             lastPaymentIsoDate: '',
+            lastCcPaymentIsoDate: '',
             closeIsoDate: '',
             closeDate: '',
           };
@@ -185,6 +192,9 @@ export async function GET(request) {
             if (methodName.includes('credit') || methodName.includes('card') || methodName.includes('stripe')) {
               sessionMap[sid].ccTotal += p.amount || 0;
               sessionMap[sid].ccCount += 1;
+              if (!sessionMap[sid].lastCcPaymentIsoDate || payIsoDate > sessionMap[sid].lastCcPaymentIsoDate) {
+                sessionMap[sid].lastCcPaymentIsoDate = payIsoDate;
+              }
             } else if (methodName.includes('cash')) {
               sessionMap[sid].cashTotal += p.amount || 0;
             } else if (methodName.includes('check') || methodName.includes('cheque')) {
@@ -198,10 +208,10 @@ export async function GET(request) {
         }
 
         // Compute the Daily Close Report date for each session:
-        // Uses lastPaymentIsoDate in EST (which matches 100% of Daily Close Reports, even when a register is closed the next morning)
+        // Uses lastCcPaymentIsoDate (or lastPaymentIsoDate) in EST so a session left open overnight and closed the next morning stays on its actual sales day
         for (const s of Object.values(sessionMap)) {
           const fallbackIso = s.stop_at ? estIsoDateFromOdooUtc(s.stop_at) : estIsoDateFromOdooUtc(s.start_at);
-          s.closeIsoDate = s.lastPaymentIsoDate || fallbackIso;
+          s.closeIsoDate = s.lastCcPaymentIsoDate || s.lastPaymentIsoDate || fallbackIso;
           s.closeDate = isoToMmDdYyyy(s.closeIsoDate);
           s.ccTotal = Math.round(s.ccTotal * 100) / 100;
           s.cashTotal = Math.round(s.cashTotal * 100) / 100;

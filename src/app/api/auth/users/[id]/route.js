@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
-import { verifyToken, COOKIE_NAME } from '@/lib/auth';
+import { verifyToken, COOKIE_NAME, invalidateUserSessionCache } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,6 +61,7 @@ export async function PUT(request, { params }) {
     return NextResponse.json({ error: 'Update failed' }, { status: 500 });
   }
   const [user] = await res.json();
+  invalidateUserSessionCache(id);
   return NextResponse.json({ success: true, user });
 }
 
@@ -83,5 +84,6 @@ export async function DELETE(request, { params }) {
   });
 
   if (!res.ok) return NextResponse.json({ error: 'Delete failed' }, { status: 500 });
+  invalidateUserSessionCache(id);
   return NextResponse.json({ success: true });
 }

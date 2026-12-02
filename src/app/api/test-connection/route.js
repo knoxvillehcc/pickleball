@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import { odooAuth } from '@/lib/odooClient';
+import { requireEditPermission } from '@/lib/auth';
 
 export async function POST(req) {
+  const auth = await requireEditPermission('settings');
+  if (!auth.success) {
+    return NextResponse.json({ success: false, error: auth.error }, { status: auth.status || 403 });
+  }
+
   try {
     const creds = await req.json();
     

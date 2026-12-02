@@ -4,8 +4,31 @@ import bcrypt from 'bcryptjs';
 
 export const dynamic = 'force-dynamic';
 
-const MAX_ATTEMPTS   = 5;
-const LOCKOUT_MS     = 15 * 60 * 1000;
+const MAX_ATTEMPTS      = 5;
+const LOCKOUT_MS        = 15 * 60 * 1000;
+const MAX_IP_ATTEMPTS   = 20;
+const IP_WINDOW_MS      = 15 * 60 * 1000;
+
+// In-memory per-IP sliding window to prevent PIN spraying across emails
+const ipAttemptMap = new Map();
+
+function checkAndIncrementIpRateLimit(request) {
+  const ip =
+    (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
+    request.headers.get('x-real-ip') ||
+    'unknown';
+  const now = Date.now();
+  const entry = ipAttemptMap.get(ip);
+  if (!entry || now - entry.windowStart > IP_WINDOW_MS) {
+    ipAttemptMap.set(ip, { count: 1, windowStart: now });
+    return { blocked: false, ip };
+  }
+  entry.count += 1;
+  if (entry.count > MAX_IP_ATTEMPTS) {
+    return { blocked: true, ip };
+  }
+  return { blocked: false, ip };
+}
 
 async function getLockoutState(email) {
   const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -79,6 +102,13 @@ async function getUserFromSupabase(email) {
 
 export async function POST(request) {
   try {
+    const ipCheck = checkAndIncrementIpRateLimit(request);
+    if (ipCheck.blocked) {
+      return NextResponse.json({
+        error: 'Too many login attempts from this network. Please wait 15 minutes.',
+      }, { status: 429 });
+    }
+
     const { email, pin } = await request.json();
     if (!email || !pin) return NextResponse.json({ error: 'Email and PIN required' }, { status: 400 });
     if (!/^\d{6}$/.test(pin)) return NextResponse.json({ error: 'PIN must be 6 digits' }, { status: 400 });
@@ -99,12 +129,12 @@ export async function POST(request) {
 
     if (!user) {
       await logLoginActivity(emailLower, 'Unknown', 'failed', 'invalid_user', request);
-      return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
+      return NextResponse.json({ error: 'Invalid email or PIN.' }, { status: 401 });
     }
 
     if (!user.active) {
       await logLoginActivity(emailLower, user.name, 'failed', 'deactivated', request);
-      return NextResponse.json({ error: 'Account is deactivated. Contact admin.' }, { status: 403 });
+      return NextResponse.json({ error: 'Invalid email or PIN.' }, { status: 401 });
     }
 
     // Verify PIN
@@ -117,14 +147,14 @@ export async function POST(request) {
         await setLockoutState(emailLower, attempts, lockedUntil);
         await logLoginActivity(emailLower, user.name, 'failed', 'locked_out', request);
         return NextResponse.json({
-          error: 'Account locked for 15 minutes.',
+          error: 'Account locked for 15 minutes due to too many failed attempts.',
           lockedUntil: new Date(lockedUntil).toISOString(),
         }, { status: 429 });
       }
       await setLockoutState(emailLower, attempts, null);
       await logLoginActivity(emailLower, user.name, 'failed', `invalid_pin (attempt ${attempts})`, request);
       return NextResponse.json({
-        error: `Invalid PIN. ${MAX_ATTEMPTS - attempts} attempt(s) remaining.`,
+        error: 'Invalid email or PIN.',
       }, { status: 401 });
     }
 
