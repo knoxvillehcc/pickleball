@@ -257,7 +257,7 @@ function PublicLanding() {
     }] : []),
     {
       title: 'Admin & Staff Portal',
-      desc: 'Authorized operator access to system configurations, Odoo discrepancy scanner, logs, and report lists.',
+      desc: '',
       href: '/login',
       accentColor: 'var(--maroon)',
       glowColor: 'rgba(139, 30, 63, 0.12)',
@@ -266,12 +266,7 @@ function PublicLanding() {
       badge: 'Staff Only',
       cta: 'Operator Login',
       isOpen: true,
-      kpis: [
-        { label: 'Access Level', value: 'Authorized Staff' },
-        { label: 'Operations', value: '10 Active Hubs' },
-        { label: 'Security', value: 'PIN & Role Auth' },
-        { label: 'Live Audit', value: 'Supabase & Odoo' },
-      ],
+      kpis: null,
     },
   ];
 
@@ -408,12 +403,14 @@ function PublicLanding() {
                   </div>
 
                   {/* Title & Desc */}
-                  <h2 style={{ margin: '0 0 10px', fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+                  <h2 style={{ margin: '0 0 10px', fontSize: '20px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.3px', flex: opt.desc ? undefined : 1 }}>
                     {opt.title}
                   </h2>
-                  <p style={{ margin: '0 0 20px', fontSize: '13.5px', lineHeight: '1.6', color: 'var(--text-secondary)', flex: 1 }}>
-                    {opt.desc}
-                  </p>
+                  {opt.desc && (
+                    <p style={{ margin: '0 0 20px', fontSize: '13.5px', lineHeight: '1.6', color: 'var(--text-secondary)', flex: 1 }}>
+                      {opt.desc}
+                    </p>
+                  )}
 
                   {/* Optional KPI Metrics Strip */}
                   {opt.kpis && (
