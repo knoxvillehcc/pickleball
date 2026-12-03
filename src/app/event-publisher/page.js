@@ -143,11 +143,9 @@ export default function EventPublisherPage() {
     { label: 'Aarti', time: '7:00 PM' },
     { label: 'Followed by Mahaprasad', time: '' },
   ]);
-  const [sponsorMode, setSponsorMode] = useState('main_and_additional');
-  const [mainSponsor, setMainSponsor] = useState('Ganesh & Ami Joshi');
-  const [additionalSponsorsText, setAdditionalSponsorsText] = useState(
-    'Sirisha and Srinivas Tummala\nPavani and Vivek Mongolu\nLalitha and Rakesh Battineni\nAparna and Kalyan Gottiparthi'
-  );
+  const [sponsorMode, setSponsorMode] = useState('list');
+  const [mainSponsor, setMainSponsor] = useState('');
+  const [additionalSponsorsText, setAdditionalSponsorsText] = useState('');
   const [priestContact, setPriestContact] = useState(
     'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)'
   );
@@ -1943,7 +1941,7 @@ export default function EventPublisherPage() {
                     disabled={!hasEdit}
                     value={mainSponsor}
                     onChange={(e) => setMainSponsor(e.target.value)}
-                    placeholder="e.g. Ganesh & Ami Joshi"
+                    placeholder="Enter main sponsor name (optional)"
                     style={{ ...inputStyle, fontWeight: '600' }}
                   />
                 </div>
@@ -1956,7 +1954,7 @@ export default function EventPublisherPage() {
                     disabled={!hasEdit}
                     value={additionalSponsorsText}
                     onChange={(e) => setAdditionalSponsorsText(e.target.value)}
-                    placeholder={'Sirisha and Srinivas Tummala\nPavani and Vivek Mongolu\nUsha & Kishan'}
+                    placeholder="Enter sponsor family names, one per line..."
                     style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }}
                   />
                 </div>
