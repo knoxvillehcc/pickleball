@@ -23,6 +23,7 @@ import { NextResponse } from 'next/server';
 import { getCredentials, odooAuth, odooCall } from '@/lib/odooClient';
 import { getSessionAndPermissions } from '@/lib/auth';
 import Stripe from 'stripe';
+import { etDateWindowToUtc } from '@/lib/tz';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120; // Allow up to 2 min for large date ranges
@@ -457,8 +458,7 @@ export async function GET(request) {
     }
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-    const startTs = Math.floor(new Date(startDate + 'T00:00:00').getTime() / 1000);
-    const endTs = Math.floor(new Date(endDate + 'T23:59:59').getTime() / 1000);
+    const { startTs, endTs } = etDateWindowToUtc(startDate, endDate);
 
     // ── 1. Fetch Stripe payouts ─────────────────────────────────────────────
     const payouts = [];

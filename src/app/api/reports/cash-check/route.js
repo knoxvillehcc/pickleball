@@ -20,6 +20,7 @@
 import { NextResponse } from 'next/server';
 import { getCredentials, odooAuth, odooCall } from '@/lib/odooClient';
 import { getSessionAndPermissions } from '@/lib/auth';
+import { etDateWindowToUtc, odooUtcToEtDateTime } from '@/lib/tz';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
@@ -175,9 +176,8 @@ export async function GET(request) {
       return NextResponse.json(emptyResponse);
     }
 
-    // ── 3. Fetch POS payments in date range ─────────────────────────────────
-    const startDt = startDate + ' 00:00:00';
-    const endDt = endDate + ' 23:59:59';
+    // ── 3. Fetch POS payments in Eastern Time date range (converted to UTC for Odoo)
+    const { startOdoo: startDt, endOdoo: endDt } = etDateWindowToUtc(startDate, endDate);
 
     const posPayments = await odooCall(creds, uid, 'pos.payment', 'search_read', [
       [
@@ -302,10 +302,7 @@ export async function GET(request) {
         const customer = order?.partner_id ? order.partner_id[1] : '';
         const orderRef = order?.name || '';
 
-        const dateStr = pp.payment_date ? pp.payment_date.split(' ')[0] : '';
-        const timeStr = pp.payment_date && pp.payment_date.includes(' ')
-          ? pp.payment_date.split(' ')[1] || ''
-          : '';
+        const { date: dateStr, time: timeStr } = odooUtcToEtDateTime(pp.payment_date);
 
         transactions.push({
           id: pp.id,

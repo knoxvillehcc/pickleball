@@ -15,6 +15,7 @@
 import { NextResponse } from 'next/server';
 import { getCredentials, odooAuth, odooCall } from '@/lib/odooClient';
 import { getSessionAndPermissions } from '@/lib/auth';
+import { etDateWindowToUtc } from '@/lib/tz';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
@@ -95,10 +96,11 @@ export async function GET(request) {
 
     // ── 2. Get POS order invoice IDs to exclude ─────────────────────────────
     // POS orders with state=invoiced have auto-generated invoices
+    const { startOdoo, endOdoo } = etDateWindowToUtc(startDate, endDate);
     const posOrders = await odooCall(creds, uid, 'pos.order', 'search_read', [
       [
-        ['date_order', '>=', startDate + ' 00:00:00'],
-        ['date_order', '<=', endDate + ' 23:59:59'],
+        ['date_order', '>=', startOdoo],
+        ['date_order', '<=', endOdoo],
         ['state', '=', 'invoiced'],
       ]
     ], {

@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import { getCredentials, odooAuth, odooCall } from '@/lib/odooClient';
 import { getSessionAndPermissions } from '@/lib/auth';
+import { etDateWindowToUtc, unixTsToEtDateTime } from '@/lib/tz';
 
 export async function GET(request) {
   const auth = await getSessionAndPermissions('stripe');
@@ -21,8 +22,7 @@ export async function GET(request) {
     const Stripe = (await import('stripe')).default;
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
-    const startTs = Math.floor(new Date(startDate + 'T00:00:00Z').getTime() / 1000);
-    const endTs = Math.floor(new Date(endDate + 'T23:59:59Z').getTime() / 1000);
+    const { startTs, endTs } = etDateWindowToUtc(startDate, endDate);
 
     const charges = [];
 
@@ -37,8 +37,7 @@ export async function GET(request) {
       const gross = ch.amount / 100;
       const fee = ch.balance_transaction?.fee ? ch.balance_transaction.fee / 100 : 0;
       const net = gross - fee;
-      const date = new Date(ch.created * 1000).toISOString().split('T')[0];
-      const time = new Date(ch.created * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      const { date, time } = unixTsToEtDateTime(ch.created);
 
       charges.push({
         id: ch.id,
@@ -90,9 +89,8 @@ export async function GET(request) {
       const refAmount = -(ref.amount / 100); // negative amount
       const refFee = ref.balance_transaction?.fee ? (ref.balance_transaction.fee / 100) : 0;
       const refNet = refAmount - refFee;
-      const refDate = new Date(ref.created * 1000).toISOString().split('T')[0];
-      const refTime = new Date(ref.created * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-      const origDate = ch?.created ? new Date(ch.created * 1000).toISOString().split('T')[0] : '';
+      const { date: refDate, time: refTime } = unixTsToEtDateTime(ref.created);
+      const origDate = ch?.created ? unixTsToEtDateTime(ch.created).date : '';
       const refReason = ref.reason ? (ref.reason.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())) : 'Requested by Customer';
 
       // Resolve product/service

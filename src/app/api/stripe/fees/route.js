@@ -16,6 +16,7 @@
 
 import { NextResponse } from 'next/server';
 import { getSessionAndPermissions } from '@/lib/auth';
+import { etDateWindowToUtc } from '@/lib/tz';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,19 +44,8 @@ export async function GET(request) {
       'Authorization': `Bearer ${key}`,
     };
 
-    // Fetch all successful charges in the date range
-    const url = new URL(`${process.env.SUPABASE_URL}/rest/v1/stripe_sync_log`);
-    url.searchParams.set('type', 'eq.charge');
-    url.searchParams.set('status', 'eq.success');
-    url.searchParams.set('stripe_created_at', `gte.${startDate}T00:00:00Z`);
-    url.searchParams.set('select', 'stripe_id,amount,fee,net,currency,stripe_created_at,customer_name,customer_email,description');
-    url.searchParams.set('order', 'stripe_created_at.desc');
-    url.searchParams.set('limit', '1000');
-
-    // Add end date filter separately  
-    const endFilter = `lte.${endDate}T23:59:59Z`;
-
-    const fetchUrl = `${process.env.SUPABASE_URL}/rest/v1/stripe_sync_log?type=eq.charge&status=eq.success&stripe_created_at=gte.${startDate}T00:00:00Z&stripe_created_at=lte.${endDate}T23:59:59Z&select=stripe_id,amount,fee,net,currency,stripe_created_at,customer_name,customer_email,description&order=stripe_created_at.desc&limit=1000`;
+    const { startIso, endIso } = etDateWindowToUtc(startDate, endDate);
+    const fetchUrl = `${process.env.SUPABASE_URL}/rest/v1/stripe_sync_log?type=eq.charge&status=eq.success&stripe_created_at=gte.${encodeURIComponent(startIso)}&stripe_created_at=lte.${encodeURIComponent(endIso)}&select=stripe_id,amount,fee,net,currency,stripe_created_at,customer_name,customer_email,description&order=stripe_created_at.desc&limit=1000`;
 
     const res = await fetch(fetchUrl, { headers, cache: 'no-store' });
 

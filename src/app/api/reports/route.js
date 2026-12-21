@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCredentials, odooAuth, odooCall } from '@/lib/odooClient';
 import { getSessionAndPermissions } from '@/lib/auth';
 import { getSnapshot } from '@/lib/membershipSync';
+import { odooUtcToEtDateTime } from '@/lib/tz';
 
 export const dynamic = 'force-dynamic';
 
@@ -109,7 +110,7 @@ async function legacyGet(request) {
               customerId: sub.partner_id ? sub.partner_id[0] : 0,
               customer: sub.partner_id ? sub.partner_id[1] : 'Unknown',
               type: typeName,
-              date: sub.date_order ? sub.date_order.split(' ')[0] : 'Unknown',
+              date: sub.date_order ? (odooUtcToEtDateTime(sub.date_order).date || 'Unknown') : 'Unknown',
               amount: line.price_subtotal || 0
            });
        }
