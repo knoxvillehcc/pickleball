@@ -35,7 +35,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'main_and_additional',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Full Moon (Purnima) Monthly Katha & Mahaprasad',
   },
   {
@@ -56,7 +56,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'list',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Monthly third Saturday Balaji & Mahalakshmi Abhishekam',
   },
   {
@@ -77,7 +77,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'First Sunday Monthly Havan',
   },
   {
@@ -121,7 +121,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'main_and_additional',
     defaultMainSponsor: 'HCC Trustees and Executive Committee Members',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Annual Tulsi Vivah Ceremony',
   },
   {
@@ -142,7 +142,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'list',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Jalaram Bapa Jayanti Bhajan Sandhya & Mahaprasad',
   },
   {
@@ -164,7 +164,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Maha Shivratri Puja, Abhishekam & Bhajans',
   },
   {
@@ -186,7 +186,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Holika Puja & Dahan Celebration',
   },
   {
@@ -208,7 +208,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'list',
     defaultMainSponsor: 'Kadva Patidar Samaj Families',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Shree Umiya Mata Puja & Samaj Celebration',
   },
   {
@@ -229,7 +229,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'list',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Shreenathji Bhajan, Kirtan & Mahaprasad',
   },
   {
@@ -251,7 +251,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Ganesh Chaturthi Puja & Visarjan',
   },
   {
@@ -273,7 +273,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'list',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Annual HCC Mandir Foundation Anniversary',
   },
   {
@@ -295,7 +295,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Annual Murti Patotsav Ceremony',
   },
   {
@@ -317,7 +317,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Ugadi / Gudi Padwa New Year Puja',
   },
   {
@@ -339,7 +339,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Gita Jayanti Parayanam & Puja',
   },
   {
@@ -361,7 +361,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Vijaya Dashami / Dussehra Celebration',
   },
   {
@@ -382,7 +382,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Diwali Mahalakshmi & Sharda Chopda Puja',
   },
   {
@@ -403,7 +403,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Sharad Purnima Raas Garba Celebration',
   },
   {
@@ -424,7 +424,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Navratri Ashtami Havan & Maha Aarti',
   },
   {
@@ -445,7 +445,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'list',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Navratri Weekend Garba & Dandiya Raas',
   },
   {
@@ -467,7 +467,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'list',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Annakut Darshan & New Year Celebration',
   },
   {
@@ -489,7 +489,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'needed',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Shree Ram Navami Janmotsav',
   },
   {
@@ -511,7 +511,7 @@ export const DEFAULT_TEMPLATES = [
     defaultSponsorMode: 'list',
     defaultMainSponsor: '',
     defaultAdditionalSponsors: [],
-    priestContact: 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+    priestContact: 'Call Mauniji (865-300-3857)',
     notes: 'Annual Sita Rama Kalyanam Ceremony',
   },
   {

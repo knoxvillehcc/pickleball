@@ -45,9 +45,18 @@ function toOdooUtcDateTime(dateStr = '', timeStr = '17:00') {
     day = now.getDate();
   }
 
-  let [hh, mm] = String(timeStr || '17:00')
-    .split(':')
-    .map((n) => parseInt(n, 10));
+  const rawTime = String(timeStr || '17:00').trim();
+  const ampmMatch = rawTime.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  let hh, mm;
+  if (ampmMatch) {
+    hh = parseInt(ampmMatch[1], 10);
+    mm = parseInt(ampmMatch[2], 10);
+    const meridiem = ampmMatch[3].toUpperCase();
+    if (meridiem === 'PM' && hh < 12) hh += 12;
+    if (meridiem === 'AM' && hh === 12) hh = 0;
+  } else {
+    [hh, mm] = rawTime.split(':').map((n) => parseInt(n, 10));
+  }
   if (isNaN(hh)) hh = 17;
   if (isNaN(mm)) mm = 0;
 
@@ -126,7 +135,7 @@ function buildOdooEventWebsiteHtml({
     sponsorHtml = `
       <div style="margin-top: 18px; padding: 14px 18px; background: #FFF8EB; border-left: 4px solid #C84B11; border-radius: 8px;">
         <p style="margin: 0 0 4px 0; font-weight: 700; color: #7D111C;">SPONSORS WELCOME &amp; NEEDED</p>
-        <p style="margin: 0; color: #3A2314;">To sponsor this Puja or Mahaprasad: <strong>${priestContact || 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)'}</strong></p>
+        <p style="margin: 0; color: #3A2314;">To sponsor this Puja or Mahaprasad: <strong>${priestContact || 'Call Mauniji (865-300-3857)'}</strong></p>
       </div>
     `;
   } else {
@@ -329,7 +338,7 @@ function parseWhatsAppTextOrFilename({ rawText = '', fileName = '', templates = 
     mainSponsor,
     additionalSponsors,
     priestContact:
-      matchedTemplate?.priestContact || 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+      matchedTemplate?.priestContact || 'Call Mauniji (865-300-3857)',
   };
 }
 
@@ -486,7 +495,7 @@ export async function POST(request) {
           ? tpl.defaultAdditionalSponsors
           : [],
         priestContact:
-          tpl.priestContact || 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)',
+          tpl.priestContact || 'Call Mauniji (865-300-3857)',
         notes: tpl.notes || '',
       };
 
@@ -607,33 +616,87 @@ export async function POST(request) {
         eventData.endTime || '20:00'
       );
 
+      // Resolve Odoo Event Tags from title / category
+      const resolveOdooTagIds = () => {
+        if (Array.isArray(eventData.tagIds) && eventData.tagIds.length > 0) {
+          return eventData.tagIds.map(Number).filter(Boolean);
+        }
+        const hay = `${eventData.title || ''} ${eventData.category || ''}`.toLowerCase();
+        const tagRules = [
+          [/\bkatha\b/, 262],
+          [/\b(puja|pooja)\b/, 261],
+          [/\b(bhajan|kirtan)\b/, 263],
+          [/\b(havan|yagna)\b/, 264],
+          [/abhishek/, 265],
+          [/india\s*fest/, 270],
+          [/janmashtami/, 271],
+          [/diwali|annakut|nutan varsh/, 272],
+          [/adhik/, 268],
+          [/shravan/, 269],
+          [/festival|shivratri|holi|navratri|ganesh|tulsi|ram navami|hanuman/, 266],
+        ];
+        const matched = [];
+        for (const [re, id] of tagRules) {
+          if (re.test(hay) && !matched.includes(id)) matched.push(id);
+        }
+        return matched.length > 0 ? matched : [273]; // 273 = Temple Event
+      };
+
+      // Build plain-text website_meta_description matching Odoo Website SEO / card preview
+      const buildMetaDescription = () => {
+        const lines = [eventData.title || 'Temple Event', ''];
+        const mainSp = (eventData.mainSponsor || '').trim();
+        const addSp = Array.isArray(eventData.additionalSponsors)
+          ? eventData.additionalSponsors.map((s) => s.trim()).filter(Boolean)
+          : String(eventData.additionalSponsors || '')
+              .split(/\r?\n/)
+              .map((s) => s.trim())
+              .filter(Boolean);
+        const allSp = [mainSp, ...addSp].filter(Boolean);
+        if (eventData.sponsorMode === 'needed' || allSp.length === 0) {
+          lines.push('Sponsor: TBD');
+        } else {
+          lines.push(`Sponsor: ${allSp.join(', ')}`);
+        }
+        lines.push('');
+        for (const t of eventData.timings || []) {
+          const lbl = (t.label || '').trim();
+          const tm = (t.time || '').trim();
+          if (!lbl && !tm) continue;
+          lines.push(tm ? `${lbl}: ${tm}` : lbl);
+        }
+        if (eventData.sponsorMode === 'needed' || allSp.length === 0) {
+          lines.push('', `To Sponsor: ${eventData.priestContact || 'Call Mauniji (865-300-3857)'}`);
+        }
+        return lines.join('\n').trim();
+      };
+
+      const odooEventValues = {
+        name: eventData.title,
+        date_begin: dateBeginUtc,
+        date_end: dateEndUtc,
+        date_tz: 'America/New_York',
+        event_type_id: Number(eventData.eventTypeId) || 2, // 2 = General Temple Event
+        tag_ids: [[6, 0, resolveOdooTagIds()]],
+        website_meta_description: buildMetaDescription(),
+        organizer_id: 27, // Hindu Community Center of Knoxville
+        address_id: 1,    // Hindu Community Center
+        description: descriptionHtml,
+        cover_properties: coverProps,
+        is_published: true,
+      };
+
       let odooEventId = eventData.odooEventId ? Number(eventData.odooEventId) : null;
 
       // Check if an event with same ID exists, or update/create
       if (odooEventId) {
         await odooCall(creds, uid, 'event.event', 'write', [
           [odooEventId],
-          {
-            name: eventData.title,
-            date_begin: dateBeginUtc,
-            date_end: dateEndUtc,
-            date_tz: 'America/New_York',
-            description: descriptionHtml,
-            cover_properties: coverProps,
-            is_published: true,
-          },
+          odooEventValues,
         ]);
       } else {
         odooEventId = await odooCall(creds, uid, 'event.event', 'create', [
-          {
-            name: eventData.title,
-            date_begin: dateBeginUtc,
-            date_end: dateEndUtc,
-            date_tz: 'America/New_York',
-            description: descriptionHtml,
-            cover_properties: coverProps,
-            is_published: true,
-          },
+          odooEventValues,
         ]);
       }
 

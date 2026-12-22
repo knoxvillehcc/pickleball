@@ -349,6 +349,8 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   const deityKey = eventData.deityImage || '/temple-assets/satyanarayan.png';
   const baseProfile = POSTER_COLOR_PROFILES[deityKey] || POSTER_COLOR_PROFILES['/temple-assets/satyanarayan.png'];
@@ -605,5 +607,5 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
   ctx.font = `600 27.5px ${SANS_FONT}`;
   ctx.fillText('865-988-3820', 1014, 1888);
 
-  return canvas.toDataURL('image/jpeg', 0.94);
+  return canvas.toDataURL('image/jpeg', 0.98);
 }

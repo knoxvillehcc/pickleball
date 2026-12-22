@@ -459,7 +459,7 @@ export async function compositeTempleFlyer(eventData = {}) {
 
   const finalBuffer = await sharp(baseCanvas)
     .composite(compositeLayers)
-    .jpeg({ quality: 94, chromaSubsampling: '4:4:4' })
+    .jpeg({ quality: 98, chromaSubsampling: '4:4:4' })
     .toBuffer();
 
   return {
@@ -486,7 +486,7 @@ export function buildWhatsAppAnnouncementCaption(eventData = {}) {
         .split(/\r?\n|,/)
         .map((s) => s.trim())
         .filter(Boolean);
-  const priestContact = (eventData.priestContact || 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)').trim();
+  const priestContact = (eventData.priestContact || 'Call Mauniji (865-300-3857)').trim();
 
   const lines = [
     `*Jai Shree Krishna / Namaste HCC Family!*`,

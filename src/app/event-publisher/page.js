@@ -147,7 +147,7 @@ export default function EventPublisherPage() {
   const [mainSponsor, setMainSponsor] = useState('');
   const [additionalSponsorsText, setAdditionalSponsorsText] = useState('');
   const [priestContact, setPriestContact] = useState(
-    'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)'
+    'Call Mauniji (865-300-3857)'
   );
 
   // WhatsApp Import Mode state
@@ -203,7 +203,7 @@ export default function EventPublisherPage() {
         : ''
     );
     setPriestContact(
-      tpl.priestContact || 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)'
+      tpl.priestContact || 'Call Mauniji (865-300-3857)'
     );
   }, []);
 
@@ -265,7 +265,7 @@ export default function EventPublisherPage() {
     const tTimings = Array.isArray(payload.timings) ? payload.timings : [];
     const mSponsor = (payload.mainSponsor || '').trim();
     const addSponsors = Array.isArray(payload.additionalSponsors) ? payload.additionalSponsors : [];
-    const pContact = (payload.priestContact || 'Call Mauniji (865-300-3857) / Durgaji (865-773-5396)').trim();
+    const pContact = (payload.priestContact || 'Call Mauniji (865-300-3857)').trim();
 
     const lines = [
       `*Jai Shree Krishna / Namaste HCC Family!*`,
