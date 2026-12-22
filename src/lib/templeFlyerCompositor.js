@@ -121,7 +121,7 @@ export function splitDevotionalTitle(fullTitle = '', customTop = '', customBotto
     [/^(Happy)\s+(Ugadi|Dussehra|Laxmi Puja)$/i, '$1', '$2'],
     [/^(Gita)\s+(Jayanti)(?:\s+Celebration)?$/i, '$1', '$2'],
     [/^(Sharad)\s+(Purnima)(?:\s*&?\s*Raas Garba)?$/i, '$1', '$2'],
-    [/^(Navratri\s+)?(Durga)\s+(Ashthmi|Ashtami)(?:\s+Havan)?$/i, 'Durga', 'Ashtami'],
+    [/^(Navratri\s+)?(Durga)\s+(Ashthmi|Ashtami)(?:\s+(?:Havan|Puja))?$/i, 'Durga', 'Ashtami Puja'],
     [/^(Diwali|Govardhan Puja &)\s+(Annakuth|Annakut)(?:\s+Darshan)?$/i, 'Diwali', 'Annakuth'],
     [/^(Tulsi)\s+(Vivah)$/i, '$1', '$2'],
     [/^(Shree\s+)?(Ram)\s+(Navami)(?:\s+Celebration)?$/i, 'Ram', 'Navami'],
@@ -183,9 +183,7 @@ export async function compositeTempleFlyer(eventData = {}) {
   const title = eventData.title || 'Shree Satyanarayan Katha';
   const subtitle = (eventData.subtitle || 'ALL ARE CORDIALLY INVITED').trim().toUpperCase();
   const displayDate = formatEventDisplayDate(eventData.eventDate || eventData.date || '');
-  const alignCenter =
-    eventData.layoutAlign === 'center' ||
-    /holi|havan|anniversary|patotsav|ugadi|gita|dussehra|laxmi|sharad|annakut|tulsi|ram/i.test(title);
+  const alignCenter = eventData.layoutAlign !== 'left';
 
   const { topItalic, bottomMain } = splitDevotionalTitle(
     title,
@@ -330,24 +328,24 @@ export async function compositeTempleFlyer(eventData = {}) {
     <line x1="705" y1="51" x2="1032" y2="51" stroke="#F3C889" stroke-width="1.5" opacity="0.75" />
 
     <!-- Invitation Eyebrow -->
-    <text x="${titleX}" y="1128" text-anchor="${anchor}" font-family="'Open Sans', 'Segoe UI', Arial, sans-serif" font-size="23.5" font-weight="600" letter-spacing="5.5" fill="#F3C889">
+    <text x="${titleX}" y="1106" text-anchor="${anchor}" font-family="'Open Sans', 'Segoe UI', Arial, sans-serif" font-size="23.5" font-weight="600" letter-spacing="5.5" fill="#F3C889">
       ${escapeXml(subtitle)}
     </text>
 
     <!-- Two-Tier Devotional Editorial Title -->
     ${
       topItalic
-        ? `<text x="${titleX}" y="1204" text-anchor="${anchor}" font-family="Georgia, 'Liberation Serif', 'Times New Roman', serif" font-size="${topItalicFontSize}" font-style="italic" font-weight="400" fill="#FFF6E7">
+        ? `<text x="${titleX}" y="1182" text-anchor="${anchor}" font-family="Georgia, 'Liberation Serif', 'Times New Roman', serif" font-size="${topItalicFontSize}" font-style="italic" font-weight="400" fill="#FFF6E7">
             ${escapeXml(topItalic)}
           </text>`
         : ''
     }
-    <text x="${titleX}" y="1334" text-anchor="${anchor}" font-family="Georgia, 'Liberation Serif', 'Times New Roman', serif" font-size="${bottomMainFontSize}" font-weight="400" fill="#FFF6E7">
+    <text x="${titleX}" y="${topItalic ? 1312 : 1272}" text-anchor="${anchor}" font-family="Georgia, 'Liberation Serif', 'Times New Roman', serif" font-size="${bottomMainFontSize}" font-weight="400" fill="#FFF6E7">
       ${escapeXml(bottomMain)}
     </text>
 
     <!-- Event Date -->
-    <text x="${titleX}" y="1398" text-anchor="${anchor}" font-family="'Open Sans', 'Segoe UI', Arial, sans-serif" font-size="31.5" font-weight="600" letter-spacing="3.2" fill="#F3C889">
+    <text x="${titleX}" y="1404" text-anchor="${anchor}" font-family="'Open Sans', 'Segoe UI', Arial, sans-serif" font-size="31.5" font-weight="600" letter-spacing="3.2" fill="#F3C889">
       ${escapeXml(displayDate)}
     </text>
 

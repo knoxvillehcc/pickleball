@@ -408,7 +408,7 @@ export const DEFAULT_TEMPLATES = [
   },
   {
     id: 'durga-ashtami-havan',
-    title: 'Navratri Durga Ashtami Havan',
+    title: 'Durga Ashtami Puja',
     category: 'Annual Festivals',
     subtitle: 'All are cordially invited to',
     shloka: 'Ya Devi Sarvabhuteshu Shakti Rupena Samsthita',

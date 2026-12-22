@@ -214,7 +214,7 @@ export function splitPosterTitle(fullTitle = '') {
     [/^(Diwali Sharda\s*\/\s*Laxmi Puja|Happy Laxmi Puja)$/i, 'Happy', 'Laxmi Puja'],
     [/^(Gita)\s+(Jayanti)(?:\s+Celebration)?$/i, '$1', '$2'],
     [/^(Sharad)\s+(Purnima)(?:\s*&?\s*Raas Garba)?$/i, '$1', '$2'],
-    [/^(Navratri\s+)?(Durga)\s+(Ashthmi|Ashtami)(?:\s+Havan)?$/i, 'Durga', 'Ashthmi'],
+    [/^(Navratri\s+)?(Durga)\s+(Ashthmi|Ashtami)(?:\s+(?:Havan|Puja))?$/i, 'Durga', 'Ashtami Puja'],
     [/^(Navratri Garba)\s+(Mahotsav)$/i, '$1', '$2'],
     [/^(Diwali|Govardhan Puja &)\s+(Annakuth|Annakut)(?:\s+Darshan)?$/i, 'Diwali', 'Annakuth'],
     [/^(Tulsi)\s+(Vivah)$/i, '$1', '$2'],
@@ -359,7 +359,8 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
   const bgHex = themeOverride?.bgHex || baseProfile.bgHex || '#152C24';
   const titleColor = themeOverride?.titleColor || baseProfile.titleColor || '#FFF6E7';
   const accentGold = themeOverride?.accentGold || baseProfile.accentGold || '#F3C889';
-  const align = baseProfile.align || 'left';
+  // Center the main heading, eyebrow, and date across all temple flyers
+  const align = eventData.layoutAlign === 'left' ? 'left' : 'center';
 
   // 1. Fill base background color
   ctx.fillStyle = bgHex;
@@ -445,7 +446,7 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
 
   ctx.fillStyle = accentGold;
   ctx.font = `600 22.5px ${SANS_FONT}`;
-  drawTrackedText(ctx, subtitle, titleX, 1126, 5.2, align);
+  drawTrackedText(ctx, subtitle, titleX, 1106, 5.2, align);
 
   // 6. Two-Tier Devotional Editorial Title (Cormorant Garamond Display)
   const { topItalic, bottomMain } = splitPosterTitle(eventData.title || 'Shree Satyanarayan Katha');
@@ -454,29 +455,29 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
   ctx.textAlign = align;
 
   if (topItalic) {
-    let topSize = topItalic.length > 22 ? 68 : 84;
+    let topSize = topItalic.length > 22 ? 66 : 80;
     ctx.font = `italic 500 ${topSize}px ${SERIF_FONT}`;
     while (ctx.measureText(topItalic).width > 948 && topSize > 44) {
       topSize -= 4;
       ctx.font = `italic 500 ${topSize}px ${SERIF_FONT}`;
     }
-    ctx.fillText(topItalic, titleX, 1204);
+    ctx.fillText(topItalic, titleX, 1182);
   }
 
-  let mainSize = 166;
+  let mainSize = 156;
   ctx.font = `600 ${mainSize}px ${SERIF_FONT}`;
-  while (ctx.measureText(bottomMain).width > 952 && mainSize > 68) {
+  while (ctx.measureText(bottomMain).width > 948 && mainSize > 68) {
     mainSize -= 6;
     ctx.font = `600 ${mainSize}px ${SERIF_FONT}`;
   }
-  const mainY = topItalic ? 1336 : 1295;
+  const mainY = topItalic ? 1312 : 1272;
   ctx.fillText(bottomMain, titleX, mainY);
 
-  // 7. Event Date ("MONDAY, MARCH 2, 2026")
+  // 7. Event Date ("MONDAY, MARCH 2, 2026") — generous clearance below descenders (j, y, g)
   const displayDate = formatPosterDisplayDate(eventData.eventDate || eventData.date || '');
   ctx.fillStyle = accentGold;
   ctx.font = `600 29.5px ${SANS_FONT}`;
-  drawTrackedText(ctx, displayDate, titleX, 1400, 3.2, align);
+  drawTrackedText(ctx, displayDate, titleX, 1404, 3.2, align);
 
   // 8. Hairline Divider Above Schedule
   ctx.strokeStyle = titleColor;
@@ -583,8 +584,13 @@ export async function renderDevotionalPosterInBrowser(eventData = {}) {
 
   ctx.fillStyle = titleColor;
   ctx.textAlign = 'left';
-  ctx.font = `400 ${spFontSize}px ${SANS_FONT}`;
   visibleSponsorLines.forEach((line, idx) => {
+    let lineSize = spFontSize;
+    ctx.font = `400 ${lineSize}px ${SANS_FONT}`;
+    while (ctx.measureText(line).width > 942 && lineSize > 18) {
+      lineSize -= 1;
+      ctx.font = `400 ${lineSize}px ${SANS_FONT}`;
+    }
     ctx.fillText(line, 69, 1775 + idx * spStep);
   });
 
